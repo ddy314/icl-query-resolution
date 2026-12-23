@@ -1,5 +1,5 @@
 \usepackage{amsmath,amssymb,amsthm,mathtools,graphicx,booktabs,xcolor}
-\usepackage[hidelinks,pdftitle={When Higher Resolution Hurts In-Context Prediction},pdfauthor={Daoyu Dong}]{hyperref}
+\usepackage[hidelinks,pdftitle={When Does Order Change a Transformer's Decision?},pdfauthor={Daoyu Dong}]{hyperref}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{prop}[theorem]{Proposition}
@@ -10,36 +10,26 @@
 \newcommand{\Ltwo}{L^2}
 \newcommand{\cA}{\mathcal A}
 \newcommand{\cW}{\mathcal W}
-\newcommand{\draftlogo}{\textsc{Research draft}}
+\definecolor{deep}{HTML}{115B60}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\cyc}{\mathsf C}
+\newcommand{\area}{\mathcal A}
+\newcommand{\wideplot}[1]{\centering\includegraphics[width=\linewidth]{figures/#1.pdf}}
+\newcommand{\lead}[1]{\par\smallskip\noindent\textbf{#1}\enspace\ignorespaces}
 \setlength{\emergencystretch}{1.5em}
 \allowdisplaybreaks
 \makeatletter\let\tableinput\@@input\makeatother
 \begin{document}
 \maketitle
 \ifdefined\previewheader\previewheader\else\thispagestyle{plain}\fi
-\begin{abstract}
-\noindent
-A finer query can contain a coarse query exactly and still yield worse
-predictions from a trained Transformer. We study this reversal in a
-rotation task where examples reveal a hidden drift and observations
-of a new path omit the order of each pair of turns.
-For nested cosine measurements we prove that the leading gain from
-higher frequencies comes from their signed area, expressed in the
-moving frame of the coarse path. In smooth full attention with
-uniformly bounded parameters, the squared projection onto these
-interactions decays one power of resolution faster than the target
-energy. All six pairs of trained encoders initially perform worse with
-64 coefficients per axis than with 16. A correction computed from
-the path and examples lowers mean fine risk from 0.1729 to 0.1427,
-beating the coarse risk of 0.1590 in aggregate and reversing every
-pair. With further training alone, three fine models overtake
-their coarse counterparts. Removing the projection onto a single
-predicted area direction eliminates all three advantages on new
-paths. Removing the remaining alternating response preserves them.
-\end{abstract}
+\ifdefined\previewheader
+\begin{abstract}\input{abstract}\end{abstract}
+\begin{figure}[!h]\let\overviewcaption\caption\input{overview}\end{figure}
+\fi
 \input{intro}
 \input{theory}
 \input{experiments}
+\input{rotation}
 \input{conclusion}
 \bibliographystyle{\bibfile}
 \bibliography{references}
@@ -53,6 +43,8 @@ paths. Removing the remaining alternating response preserves them.
   \setlength{\jot}{2pt}
 \fi
 \appendix
+\input{textdetails}
+\input{band}
 \input{proof}
 \input{architecture}
 \ifdefined\previewheader\else\fontsize{9.5pt}{11pt}\selectfont\fi

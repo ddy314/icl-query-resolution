@@ -1,4 +1,5 @@
 """Build a portable inventory for the archived run and the two PDF editions."""
+
 import csv
 import hashlib
 from pathlib import Path
@@ -7,10 +8,21 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def main():
-    files = sorted(path for folder in ("attention", "reversal", "motion")
-                   for part in ("weights", "results")
-                   for path in (ROOT / folder / part).glob("*")
-                   if path.suffix in {".csv", ".json", ".pt"})
+    files = sorted(
+        path
+        for folder in (
+            "attention",
+            "reversal",
+            "motion",
+            "language",
+            "mechanism",
+            "decision",
+        )
+        for part in ("weights", "results")
+        for path in (ROOT / folder / part).glob("*")
+        if path.suffix in {".csv", ".json", ".pt", ".npz"}
+    )
+    files.append(ROOT / "language" / "models.json")
     files.extend(sorted((ROOT / "artifacts").glob("*.pdf")))
     assert sum(f.suffix == ".pt" for f in files) == 66
     manifest = ROOT / "SHA256SUMS"

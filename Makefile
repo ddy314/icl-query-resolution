@@ -9,6 +9,9 @@ check:
 	$(MAKE) -C attention checks
 	$(MAKE) -C reversal checks
 	$(PYTHON) scripts/check_release.py
+	$(MAKE) -C language check
+	$(MAKE) -C mechanism check
+	$(MAKE) -C decision check
 verify: check
 	$(MAKE) -C reversal verify TORCH="$(TORCH)"
 	$(TORCH) scripts/check_weights.py

@@ -1,0 +1,32 @@
+\begin{table}[t]
+\centering\small
+\caption{\textbf{Where does repetition enter?} Exact recovery on 86 ACL short papers, in percent. Each row specifies which prediction positions lose direct attention to the shuffled sentences.}
+\label{tab:extra}
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+&\multicolumn{2}{c}{Plain copy}&\multicolumn{2}{c}{Explicit list}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Positions cut & Qwen & Smol & Qwen & Smol\\
+\midrule
+None & 17.4 & 17.4 & 25.6 & 17.4\\
+First tokens & 37.2 & 52.3 & 51.2 & 53.5\\
+Second tokens & 25.6 & 18.6 & 37.2 & 29.1\\
+After first tokens & 89.5 & 83.7 & 90.7 & 86.0\\
+All & 89.5 & 89.5 & 95.3 & 84.9\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Changing the display and the prediction rows}
+We repeat the short-paper experiment with an explicit header stating that the sentences are in random order. Each appears on a separate line with a dash. The heading \emph{Original paragraph} introduces the lead. We block the displayed list, retaining the two headings. For both formats, the explicit triangular mask and the model's native causal mask select the same winner on every paper. The unmarked full cut also reproduces the original cut scores to $10^{-5}$ nats.
+
+In Table~\ref{tab:extra}, the first-token condition masks three rows per candidate, each predicting a sentence-initial token. The second-token control shifts these rows by one. The complementary condition masks all rows predicting later tokens. It edits more rows, so its effect measures how much recovery is possible while keeping the first predictions directly connected to the copy. All layers run normally outside the selected links.
+
+Scoring only the interior tokens while retaining the full cut is a separate check. On plain text, Qwen rises from 19.8\% to 84.9\% and SmolLM2 from 23.3\% to 74.4\%. On WikiText the changes are 17.7\% to 55.2\% and 18.2\% to 56.2\%. Thus the observed gains also appear in the likelihood of tokens inside sentences.
+
+\lead{Uncertainty in the reversal.}
+On WikiText the paired 95\% intervals for the cut's advantage over short are $[12.0,28.6]$ and $[20.1,33.0]$ percentage points. On short papers they are $[5.8,26.7]$ and $[19.8,41.9]$. Averaging all six shuffled displays within each paper, the estimated fractions of repairs that require a starting-point change are 67.0\% $[63.6,70.5]$ and 60.6\% $[56.6,64.6]$.
+
+\lead{Relative-order prediction.}
+If $\rho$ is the displayed list, index candidate $\pi$ by $\rho^{-1}\pi$. For each validation item center $F-G$ over candidates before indexing. The average in these coordinates minimizes summed squared error among fixed relative-order corrections, by coordinatewise least squares. The fitted penalty for an exact match with the displayed order is 9.04 nats for Qwen and 9.20 for SmolLM2. On ACL the centered correction explains 24.4\% and 26.5\% of squared change relative to a zero prediction.

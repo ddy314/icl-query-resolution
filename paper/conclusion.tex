@@ -1,20 +1,10 @@
 \section{Discussion}
 
-Increasing query resolution creates two separate demands. A model
-must preserve the computation it already performs on the shared
-path, and its new response must track a specific interaction.
-The risk identity separates these demands. The rotation law tells
-us which interaction to expect. Direct additions and removals then
-test the prediction without inferring behavior at 64 tokens from
-an asymptotic bound.
+\lead{Order and repetition.}
+Few-shot predictions vary with demonstration order \citep{lu}, and pairwise scores can support sentence ordering \citep{manku}. Repeated tokens also invite continuation by copying \citep{olsson}. The shuffled passage places those pressures in direct conflict. Our cut tests a set of attention links shared across layers. Its effect identifies a route by which repetition changes the answer. Isolating individual heads would require a more selective intervention. Following work on activation patching \citep{patch}, we report both continuous contrasts and changes of winner.
 
-Three limits remain. First, our theorem covers uniformly bounded
-smooth full attention. Its constants do not determine which
-checkpoints satisfy the reversal criterion. Second, subtracting an output projection tests dependence on a
-function of the inputs. It cannot identify which internal circuit
-realizes that function. Third, the experiment varies query resolution in a
-controlled task with six training pairs. Demonstration count,
-natural language context length and computational budget are
-different variables. A useful next question is whether one can
-predict, from training dynamics, when the useful interaction will
-outgrow the common-input cost.
+\lead{Learning a rule from examples.}
+Controlled regression exposes how Transformers use demonstrations \citep{garg,li}. Here the query itself has variable resolution. The sensitivity of bounded attention \citep{hahn,rofin} matters because signed area cancels its largest local curvature terms. Architectures with different score scaling or computational shortcuts can escape such bounds \citep{chiang,liu}. Earlier work characterized linear approximation of iterated integrals and expansions of L\'evy area \citep{dickinson,foster}. The rotation calculation locates the corresponding interaction inside the nonlinear endpoint.
+
+\lead{What transfers.}
+Both tasks turn a sequence into a path. The target determines which symmetries that path may lose. For rotation, the fine path closes and the coarse path supplies the frame. For text, closing the path discards the choice of first sentence. This gives a practical test before editing a model. Compare a proposed answer with its cyclic shifts. If one of them already wins against it, strengthening an area signal alone can never produce that answer.

@@ -17,18 +17,24 @@
 \titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{0.55em}{}
 \titlespacing*{\section}{0pt}{9pt plus 2pt minus 1pt}{3.5pt plus 1pt}
 \titlespacing*{\subsection}{0pt}{6.5pt plus 1.5pt minus 1pt}{2.5pt plus 0.5pt}
-\title{\vspace{-1.4em}\LARGE\bfseries When Higher Resolution Hurts In-Context Prediction\\[2pt]
-\Large Signed Area and the Cost of Missing Order in Transformers}
-\author{Daoyu Dong\\[2pt]\small University of Electronic Science and Technology of China}
+\title{\vspace{-1.6em}\fontsize{21}{24}\selectfont\bfseries When Does Order Change a Transformer's Decision?}
+\author{\normalsize\bfseries Daoyu Dong\\[-1pt]\small University of Electronic Science and Technology of China}
 \date{}
 \newcommand{\bibfile}{plainnat}
 \usepackage{xurl}
+\renewcommand{\topfraction}{.95}
+\renewcommand{\dbltopfraction}{.95}
+\renewcommand{\textfraction}{.05}
 \makeatletter
 \g@addto@macro\@maketitle{%
-  \begingroup
+  \begingroup\centering
   \captionsetup{hypcap=false}\def\overviewcaption{\captionof{figure}}%
-  \vspace{-1.1em}
+  \vspace{-1.15em}
+  \begin{minipage}{.94\linewidth}\fontsize{10.5}{12.8}\selectfont
+  \textbf{\color{deep}Abstract.}\enspace\input{abstract}
+  \end{minipage}
+  \par\vspace{.78em}
   \input{overview}
-  \par\vspace{0.85em}\endgroup}
+  \par\vspace{.65em}\endgroup}
 \makeatother
 \input{body}

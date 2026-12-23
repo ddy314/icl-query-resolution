@@ -1,121 +1,92 @@
-\section{What an extra band can buy}\label{sec:area}
+\section{Following order through a Transformer}\label{sec:inside}
 
-Let $P_j$ condition on $w,\xi_{<j}$. The innovation
-$D=(P_m-P_k)T_r$ is the change in the optimal prediction when
-the task is known. Its squared norm is the corresponding risk
-reduction. Since the context is independent of the path given
-$w$, we have $c=\langle b,D\rangle$. This allows us to compare
-the response of a trained network with the signal available to it.
+\subsection{What does one layer transmit?}
+Let $H_\ell$ collect the residual streams after block $\ell$ over a family of related inputs. For a paragraph, each row of this collection corresponds to a permutation. We match a token across rows by its sentence and its offset in that sentence. The block $F_\ell$ acts in native sequence order, with the original masks and positions. We align only to measure or edit its states.
 
-For fixed $(C,L,w)$ consider the alternating quadratic products
-\begin{equation}\label{eq:basis}
- \xi_p^a\xi_q^b-\xi_p^b\xi_q^a,\quad k\le p<q<m,\quad a<b.
-\end{equation}
-Let $\cW$ be their closed linear span with square-integrable matrix
-coefficients depending on $(C,L,w)$. The restriction $p\ne q$ is
-basis independent. Expressing the same products in any common
-orthogonal time basis cancels all terms involving a single slot.
-
-\subsection{An observable signed-area correction}
-Define three paths
-\[
- z_L=\sqrt2\sum_{p<k}\xi_p\phi_p,\;
- h=\sum_{p=k}^{m-1}\xi_p\phi_p,\;  H_1(s)=\int_0^s h(u)\,du.
-\]
-The high path $H_1$ returns to zero. Its signed area in each
-coordinate plane changes sign when the axes are exchanged.
-For a drift estimate $v$ divide the unit interval into $B$ equal
-pieces $I_j$. Define
-\begin{align*}
- x_j&=v/B+\int_{I_j}z_L(s)\,ds,\qquad U_B=\prod_j E(x_j),\\
- M_j&=E(x_1)\cdots E(x_{j-1})E(x_j/2).
-\end{align*}
-The rotation $M_j$ places a local area vector in the initial frame.
-Our additive correction is
-\begin{equation}\label{eq:correction}
- A(v)=J\left(\sum_j M_j\int_{I_j}H_1(s)\times h(s)\,ds\right)U_B.
-\end{equation}
-The factor of two from the variance of the observed increments
-cancels the half in the signed-area integral. With $v$ determined
-by the examples, $A(v)$ is computable from the fine input, belongs
-to $\cW$ and has zero conditional mean given $C,L$.
-
-\begin{theorem}[Location and size of the gain]\label{thm:band}
-Let $k\to\infty$, $m/k\to\alpha\in(1,\infty)$ and $m=o(r)$.
-Uniformly over $|w|\le a<1$,
+Let $P$ be an orthogonal projection across runs and write $a_\ell=PH_\ell$, $b_\ell=H_\ell-a_\ell$. A block can both create a signal and transmit one it received. The exact split is
 \begin{align}
- \|T_r-P_kT_r\|^2&=\frac{8}{\pi^2 k}+o(k^{-1}),\label{eq:tail}\\
- \|D\|^2&=\frac8{\pi^2}\left(\frac1k-\frac1m\right)+o(k^{-1}),\label{eq:signal}\\
- \operatorname{dist}(D,\cW)^2&=O\left(\frac{\log(2k)}{k^2}+\frac1r\right).\label{eq:dist}
+ a_{\ell+1}={}&P F_\ell(b_\ell) \label{eq:transport}\\
+ &+P\big[F_\ell(b_\ell+a_\ell)-F_\ell(b_\ell)\big].\notag
 \end{align}
-If $B\to\infty$ and $B=o(\sqrt k)$ then $\|D-A(w)\|^2=o(k^{-1})$.
-The same holds with $w$ replaced in the correction by any
-$\widehat w(C)$ with $\E|\widehat w-w|^2=o(1)$. In this case
-the optimal context-based gain is $\|D\|^2+o(k^{-1})$ and every
-square-integrable coarse predictor $f(C,L)$ satisfies
-\begin{equation}\label{eq:graft}
- R(f)-R(f+A(\widehat w))=\|D\|^2+o(k^{-1}).
+Replacing the block with the entire remaining network gives an intervention. Remove $a_\ell$ once, then run the suffix, allowing it to rebuild the signal. We measure the full score change after this edit, including any part outside the projected space.
+
+For three items, list the six orders lexicographically. Let $s=(1,-1,-1,1,1,-1)^\top$, $a(X)=s^\top X/6$ and $PX=s\,a(X)$. For a head with aligned attention weights $W$ and values $V$, averaging over orders with an overbar gives
+\begin{align}
+ a(WV)={}&a(W)\bar V+\bar W a(V)\notag\\
+ &+a\big((W-\bar W)(V-\bar V)\big). \label{eq:head}
+\end{align}
+This identity separates changes in which tokens are read, what they carry and how the two change together. For a causal head whose initial values depend only on token identity, the last two terms vanish at the first layer. Later, the weights can move earlier order information even if their own signed contrast vanishes.
+
+\subsection{Why the signed contrast measures area}
+Take $n\ge3$ distinct items and set $v_i=e_i-\ind/n$ in $\R^n$, where $\ind$ is the vector of ones. The steps $v_{\pi_1},\ldots,v_{\pi_n}$ sum to zero. Twice the signed areas of their polygon in all coordinate planes form the skew matrix
+\begin{equation}\label{eq:polygon}
+ B_\pi=\sum_{r<t}
+ \left(v_{\pi_r}v_{\pi_t}^\top-v_{\pi_t}v_{\pi_r}^\top\right).
 \end{equation}
-\end{theorem}
+Each summand pairs the current step with a previous one. This is the polygonal area formula obtained by summing the wedge of each vertex with its outgoing edge.
 
-The result applies even when estimating the common part of the
-endpoint is difficult. The two predictors in \eqref{eq:graft}
-differ only in a component orthogonal to every coarse prediction.
-The proof in Appendix~\ref{app:band} expands the stochastic rotation
-in ordered products. As two insertion times cross, the product has
-a jump equal to a matrix commutator. This creates a pair of high
-frequencies. Summing the remaining low insertions transports the
-commutator along the coarse path. The estimate \eqref{eq:dist}
-controls the part outside the alternating space before numerical
-approximation of that transport.
+Contracting $B_\pi$ with a skew matrix gives, up to scale, exactly the scores
+\begin{equation}\label{eq:cycle}
+ A_w(\pi)=\sum_{r<t}w_{\pi_r\pi_t},
+ \qquad w^\top=-w,\quad w\ind=0.
+\end{equation}
+Indeed, centering the steps multiplies the coefficient matrix on both sides by $I-\ind\ind^\top/n$. Every skew matrix with zero row sums is fixed by this operation. We call its edge weights a \emph{circulation}. An arbitrary skew matrix also has a gradient part $w_{ij}=q_i-q_j$, whose score is the sum of position terms $(n+1-2r)q_{\pi_r}$. This is the edge decomposition used in ranking \citep{jiang,jiao}.
 
-\subsection{A sufficient condition for reversal}\label{sec:architecture}
-In slot coordinates put $x=Q_m\xi_{<m}$, absorbing $\sqrt2$ into
-the embedding. Consider a pre-normalized Transformer with a fixed
-readout token, $N=1+n+m$ slots, unmasked softmax, fixed score scale,
-depth, widths and head count, and uniformly bounded parameters.
-Input embeddings are tokenwise affine with fixed positional offsets. Layer normalization
-has a stabilizer bounded away from zero. Tokenwise branches have
-bounded first and second derivatives on normalized inputs, as does
-the readout as a function of its final slot.
+Write $\cyc$ for averaging scores over the $n$ cyclic shifts of each order. Moving the first item $i$ to the end changes \eqref{eq:cycle} by $-2\sum_jw_{ij}=0$. Thus $\cyc A_w=A_w$. Every additive position score has the same cyclic average on every orbit, so centered position scores are orthogonal to the area space. For $n=3$ the two spaces have dimensions four and one (Appendix~\ref{app:language}), and
+\begin{equation}\label{eq:six}
+ F_\pi=\mu+p_\pi+s_\pi a(F),\qquad p=(I-\cyc)F .
+\end{equation}
+For larger $n$, area remains invariant under cyclic shifts, though it need not exhaust that invariant space.
 
-\begin{theorem}[Mixed derivatives and risk]\label{thm:att}
-For this class,
+\begin{figure}[t]
+\centering
+\ifdefined\previewheader\includegraphics[width=.69\linewidth]{figures/margins.pdf}\else\includegraphics[width=\linewidth]{figures/margins.pdf}\fi
+\caption{\textbf{Two errors, only one reachable by area.}
+Qwen scores on ACL short papers 3 and 6. A signed change moves a point vertically. Replacing the signed coefficient with its value after the attention cut fixes paper 6. Paper 3 still trails a cyclic shift by 4.52 nats. The full cut changes both margins and fixes both errors.}
+\label{fig:margins}
+\end{figure}
+
+\section{Which decisions can change?}\label{sec:decision}
+
+A large change in $a(F)$ can leave the winner untouched. In \eqref{eq:six}, let $y$ be the source order and index the sentences so $s_y=1$. The source must first win against its two shifts. Only then does the comparison
 \[
- V=O(m/N^2),\qquad
- \|\operatorname{proj}_{\cW}g\|^2=O(m^2/N^4).
+ 2a(F)>\max_{s_\pi=-1}p_\pi-p_y
 \]
-In the regime of Theorem~\ref{thm:band},
-\begin{equation}\label{eq:strict}
- |c|=O\left(\frac{\sqrt{\log(2m)}}{m^{3/2}}+
-                 \frac1{\sqrt{mr}}\right)=o(1/m).
+decide whether it wins overall. Figure~\ref{fig:margins} shows two actual errors. The following result turns this observation into a sharp limit for any number of sentences. Throughout, recovery means a strict win.
+
+\begin{theorem}[The starting point]\label{thm:start}
+Let $F$ assign a real score to every order. Let $O_y$ be the cyclic shifts of $y$, including $y$ itself. Some circulation $w$ makes $y$ win under $F+A_w$ if and only if
+\begin{equation}\label{eq:cap}
+ F_y>\max_{\pi\in O_y\setminus\{y\}}F_\pi .
 \end{equation}
-Thus $\liminf m(d+V)>0$ implies an eventual reversal. In
-particular, suppose $\liminf md\ge0$ and for some axis $a$
-\begin{equation}\label{eq:trace}
- \liminf\left\|\E\left[\sum_{i=1}^m\partial_{x_i^a}^2 g
-                  \ \middle|\ C,L\right]\right\|=\gamma>0.
+Allow also an edit $u$ with $\cyc u=0$. With circulation free, the infimum squared Euclidean cost $\sum_\pi u_\pi^2$ of recovery is
+\begin{equation}\label{eq:frontier}
+ c_y=t^2+\sum_{j=1}^{n-1}(g_j-t)_+^2,
+ \quad t=\sum_{j=1}^{n-1}(g_j-t)_+ ,
 \end{equation}
-Then $\liminf m\Delta\ge(1-1/\alpha)\gamma^2/2$.
+where $g_j$ are the other scores in $O_y$ minus $F_y$ and $x_+=\max(x,0)$.
 \end{theorem}
 
-A single position can have curvature of order $N^{-1}$ at the
-readout. Two distinct query positions interact at order $N^{-2}$.
-Gaussian integration by parts links only the second scale to
-\eqref{eq:basis} because the diagonal cancels. Thus an encoder can
-vary appreciably in response to the new data while barely tracking
-their useful component. Appendix~\ref{app:attention} gives the proof.
-The constants depend on the parameters. At finite length we can
-test the mechanism directly by measuring the response.
+\begin{proof}
+Necessity follows from cyclic invariance. Direct the unit edges of a cycle along $y$ and back to its first item. Put $-1$ on reversed edges and zero elsewhere. This gives a circulation. Every linear order breaks at least one edge, so the maximum score is $n-2$. Breaking just one edge forces all the others into a chain. The maximizers are precisely $O_y$. A sufficiently large multiple defeats all outsiders.
 
-\paragraph{When will a correction change the ranking?}
-For $A=A(\widehat w)$ put $s=\langle A,T_r-g\rangle$ and $v=\|A\|^2$.
-The exact gap after any scalar intervention is
-\begin{equation}\label{eq:curve}
- R(g+\lambda A)-R(f)=\Delta-2\lambda s+\lambda^2v.
+It remains to win within $O_y$. Fix the increase $t$ at the source. For a weak win the smallest individual changes to its rivals are $-(g_j-t)_+$. The strictly convex sum of squares is minimized at the unique root in \eqref{eq:frontier}. At this root the edits sum to zero, so the unrestricted minimum already satisfies $\cyc u=0$ with zeros on the other orbits. An arbitrarily small transfer from the rivals to $y$ makes the win strict.
+\end{proof}
+
+\lead{A measurable ceiling.}
+The fraction satisfying \eqref{eq:cap} is the best accuracy attainable by an oracle choosing a separate area edit for each input. For a budget shared across examples, the infimum cost of $q$ correct decisions is the sum of the $q$ smallest $c_y$. This follows by applying the theorem independently. We can compute both limits from the unedited scores alone. A hidden edit that beats the ceiling must change scores within some cyclic orbits, even if the edit itself lies entirely in a signed hidden direction.
+
+\lead{Predicting a specific edit.}
+For a proposed score change $u$, define $m_j=F_y-F_j$ and $d_j=u_y-u_j$. The exact strengths winning under $F+\lambda u$ lie in the interval
+\begin{equation}\label{eq:interval}
+ \max_{d_j>0}(-m_j/d_j)<\lambda<
+ \min_{d_j<0}(-m_j/d_j).
 \end{equation}
-For $\Delta>0$ and $v>0$ a positive strength wins precisely when
-$s>0$, $s^2>v\Delta$ and $\lambda$ lies between
-$(s\pm\sqrt{s^2-v\Delta})/v$. A network already aligned with $A$
-has a smaller residual overlap $s$. It may be harmed by adding
-the signal a second time.
+Here $j\ne y$, missing bounds are infinite, and any $d_j=0$ with $m_j\le0$ makes the interval empty. This follows by intersecting the pairwise inequalities. It lets us test a correction learned on other paragraphs without fitting a classifier.
+
+\lead{The same question under squared loss.}
+For a prediction $g$ with target $T$, write $R(g)=\|T-g\|^2$ in population $L^2$. Suppose $g$ trails a baseline $f$ by $\Delta=R(g)-R(f)>0$. Restrict edits to a closed subspace with projection $P$ and set $h=\|P(T-g)\|$. Orthogonality gives
+\begin{equation}\label{eq:ball}
+ R(g+u)-R(f)=\Delta-h^2+\|u-P(T-g)\|^2
+\end{equation}
+for every admissible $u$. A strict reversal is possible exactly when $h^2>\Delta$. The infimum edit norm is then $h-\sqrt{h^2-\Delta}$. Thus for either loss we can ask which errors survive an arbitrarily strong correction, and how large a change is needed to fix the rest.

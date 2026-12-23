@@ -1,0 +1,133 @@
+\section{The gain from a band of frequencies}\label{app:banddef}
+\subsection{Normalization and coupled measurements}
+The measured sums and the target are given in \eqref{eq:target}.
+Define $\phi_0(t)=1$ and $\phi_p(t)=\sqrt2\cos(p\pi t)$ for $p>0$.
+The orthogonal discrete cosine synthesis matrix has entries
+\[
+ (Q_r)_{ip}=r^{-1/2}\phi_p((i-1/2)/r)
+\]
+for $1\le i\le r$ and $0\le p<r$. Let $\xi=Q_r^\top Z/\sqrt2$.
+The resolution-$m$ network receives $\sqrt2Q_m\xi_{<m}$.
+Each token again has law $N(0,2I)$. For $k<m$ the coarse
+view is recovered by applying $Q_m^\top$, retaining the first
+$k$ rows and applying $Q_k$. Write $L=\xi_{<k}$ and
+$H=\xi_{k:m}$ with the upper endpoint excluded. Their rows are
+independent standard three-dimensional Gaussians. The principal
+comparison uses $n=64$, $k=16$, $m=64$ and $r=1024$.
+
+\subsection{Measuring the two contributions to reversal}
+Use $|M|_*^2=\tr(M^\top M)/3$ and the population inner product
+$\langle F,G\rangle=\E\tr(F^\top G)/3$. Write
+$\|F\|^2=\langle F,F\rangle$ and $R(F)=\|F-T_r\|^2$.
+The predictor may output any real $3\times3$ matrix.
+
+The gap in \eqref{eq:gap} uses $d=R(\bar g)-R(f)$.
+Replace $H$ by an independent copy, keeping $w,C,L$ fixed. Denote
+the coupled predictions and endpoints by primes. Then
+\begin{equation}\label{eq:replicas}
+ V=\tfrac12\|g-g'\|^2,\qquad
+ c=\tfrac12\langle g-g',T_r-T'_r\rangle.
+\end{equation}
+These identities follow by conditioning on $w,C,L$. They allow
+estimation of $d$ by subtraction. On a separate stream, zeroing $H$ raised risk from 0.1736 to 0.2055.
+
+\subsection{The alternating quadratic space}
+Let $P_j$ condition on $w,\xi_{<j}$. The innovation
+$D=(P_m-P_k)T_r$ is the change in the optimal prediction when
+the task is known. Its squared norm is the corresponding risk
+reduction. Since the context is independent of the path given
+$w$, we have $c=\langle b,D\rangle$. This allows us to compare
+the response of a trained network with the signal available to it.
+
+For fixed $(C,L,w)$ consider the alternating quadratic products
+\begin{equation}\label{eq:basis}
+ \xi_p^a\xi_q^b-\xi_p^b\xi_q^a,\quad k\le p<q<m,\quad a<b.
+\end{equation}
+Let $\cW$ be their closed linear span with square-integrable matrix
+coefficients depending on $(C,L,w)$. The restriction $p\ne q$ is
+basis independent. Expressing the same products in any common
+orthogonal time basis cancels all terms involving a single slot.
+
+\subsection{An observable signed-area correction}
+Define three paths
+\[
+ z_L=\sqrt2\sum_{p<k}\xi_p\phi_p,\;
+ h=\sum_{p=k}^{m-1}\xi_p\phi_p,\;  H_1(s)=\int_0^s h(u)\,du.
+\]
+The high path $H_1$ returns to zero. Its signed area in each
+coordinate plane changes sign when the axes are exchanged.
+For a drift estimate $v$ divide the unit interval into $B$ equal
+pieces $I_j$. Define
+\begin{align*}
+ x_j&=v/B+\int_{I_j}z_L(s)\,ds,\qquad U_B=\prod_j E(x_j),\\
+ M_j&=E(x_1)\cdots E(x_{j-1})E(x_j/2).
+\end{align*}
+The rotation $M_j$ places a local area vector in the initial frame.
+Our additive correction is
+\begin{equation}\label{eq:correction}
+ A(v)=J\left(\sum_j M_j\int_{I_j}H_1(s)\times h(s)\,ds\right)U_B.
+\end{equation}
+The factor of two from the variance of the observed increments
+cancels the half in the signed-area integral. With $v$ determined
+by the examples, $A(v)$ is computable from the fine input, belongs
+to $\cW$ and has zero conditional mean given $C,L$.
+
+\begin{theorem}[Location and size of the gain]\label{thm:band}
+Let $k\to\infty$, $m/k\to\alpha\in(1,\infty)$ and $m=o(r)$.
+Uniformly over $|w|\le a<1$,
+\begin{align}
+ \|T_r-P_kT_r\|^2&=\frac{8}{\pi^2 k}+o(k^{-1}),\label{eq:tail}\\
+ \|D\|^2&=\frac8{\pi^2}\left(\frac1k-\frac1m\right)+o(k^{-1}),\label{eq:signal}\\
+ \operatorname{dist}(D,\cW)^2&=O\left(\frac{\log(2k)}{k^2}+\frac1r\right).\label{eq:dist}
+\end{align}
+If $B\to\infty$ and $B=o(\sqrt k)$ then $\|D-A(w)\|^2=o(k^{-1})$.
+The same holds with $w$ replaced in the correction by any
+$\widehat w(C)$ with $\E|\widehat w-w|^2=o(1)$. In this case
+the optimal context-based gain is $\|D\|^2+o(k^{-1})$ and every
+square-integrable coarse predictor $f(C,L)$ satisfies
+\begin{equation}\label{eq:graft}
+ R(f)-R(f+A(\widehat w))=\|D\|^2+o(k^{-1}).
+\end{equation}
+\end{theorem}
+
+\subsection{A sufficient condition for reversal}\label{sec:architecture}
+In slot coordinates put $x=Q_m\xi_{<m}$, absorbing $\sqrt2$ into
+the embedding. Consider a pre-normalized Transformer with a fixed
+readout token, $N=1+n+m$ slots, unmasked softmax, fixed score scale,
+depth, widths and head count, and uniformly bounded parameters.
+Input embeddings are tokenwise affine with fixed positional offsets. Layer normalization
+has a stabilizer bounded away from zero. Tokenwise branches have
+bounded first and second derivatives on normalized inputs, as does
+the readout as a function of its final slot.
+
+\begin{theorem}[Mixed derivatives and risk]\label{thm:att}
+For this class,
+\[
+ V=O(m/N^2),\qquad
+ \|\operatorname{proj}_{\cW}g\|^2=O(m^2/N^4).
+\]
+In the regime of Theorem~\ref{thm:band},
+\begin{equation}\label{eq:strict}
+ |c|=O\left(\frac{\sqrt{\log(2m)}}{m^{3/2}}+
+                 \frac1{\sqrt{mr}}\right)=o(1/m).
+\end{equation}
+Thus $\liminf m(d+V)>0$ implies an eventual reversal. In
+particular, suppose $\liminf md\ge0$ and for some axis $a$
+\begin{equation}\label{eq:trace}
+ \liminf\left\|\E\left[\sum_{i=1}^m\partial_{x_i^a}^2 g
+                  \ \middle|\ C,L\right]\right\|=\gamma>0.
+\end{equation}
+Then $\liminf m\Delta\ge(1-1/\alpha)\gamma^2/2$.
+\end{theorem}
+
+\paragraph{When will a correction change the ranking?}
+For $A=A(\widehat w)$ put $s=\langle A,T_r-g\rangle$ and $v=\|A\|^2$.
+The exact gap after any scalar intervention is
+\begin{equation}\label{eq:curve}
+ R(g+\lambda A)-R(f)=\Delta-2\lambda s+\lambda^2v.
+\end{equation}
+For $\Delta>0$ and $v>0$ a positive strength wins precisely when
+$s>0$, $s^2>v\Delta$ and $\lambda$ lies between
+$(s\pm\sqrt{s^2-v\Delta})/v$. A network already aligned with $A$
+has a smaller residual overlap $s$. It may be harmed by adding
+the signal a second time.

@@ -1,125 +1,15 @@
 \section{Introduction}
 
-A recorder can report the same sum for two successive turns even
-when the final orientations differ. A finer record resolves more of
-the motion. If the coarse record can be recovered exactly from the
-fine one, an optimal predictor can always ignore the extra detail.
-Will a trained network also benefit?
+How much does the opening sentence of a paragraph tell us about what comes next? Give a language model the next three sentences in all six orders and ask which continuation has the highest likelihood. On WikiText, Qwen recovered the source order in 80 of 192 paragraphs without the opening sentence. Providing it raised that count to 120.
 
-We study this question in a family of in-context prediction problems.
-Examples demonstrate a task-specific relation between successive
-angular increments. The query reports only sums of pairs. Every task
-has exactly the same query distribution, so that even an arbitrarily
-long query cannot identify the task. We hold the demonstrations fixed
-and vary how much of the query is observed.
+We then placed a shuffled copy of the three sentences above the opening. The model picked the order of the copy on \emph{every} paragraph. Only 32 choices were correct.
 
-We first encountered a reversal in a comparison of cosine measurements.
-Six independently initialized pairs of training runs gave the same
-ordering. The network observing 64 coefficients per spatial axis
-predicted less accurately than its counterpart observing 16.
-Because the smaller input is a known linear function of the larger
-one, this gap cannot be explained by loss of information at 64.
+The opening sentence was still there. We kept the input fixed and cut the attention links from positions predicting the continuation back to the copy. The model again recovered 120 paragraphs (Figure~\ref{fig:overview}). What changed inside the model, and which changes were necessary to correct its decisions?
 
-Our analysis identifies what the additional coefficients carry.
-The first-order gain in squared prediction error comes from signed
-areas of loops in the new frequency band. A loop and its reflection
-can have identical power and opposite effects on the endpoint.
-A second derivative involving two distinct positions is needed to
-track this interaction. We bound the corresponding component of a
-smooth full-attention readout and give a sufficient condition for
-a reversal.
+Run a Transformer on the same items in different orders and align their hidden states by item. This exposes a component with a simple geometry. Regard each item as a step, subtract the average step and trace the resulting closed path. Its signed area records the direction in which the path was traversed. The orders ABC and ACB trace the triangle in opposite directions. ABC, BCA and CAB trace it in the same direction and enclose exactly the same signed area.
 
-We test the mechanism in both directions. First, we restore the
-predicted area using only measurements and examples. Then, after
-further endpoint training, we isolate the part of the learned
-response with the same symmetry. We split that response into the
-predicted direction and its remainder, and remove each separately. We measure separately
-the discrepancy that would remain if both predictors had access only
-to the shared frequencies. This distinction explains how a network
-can use the new measurements productively and still lose overall.
+This symmetry makes a prediction about individual errors. If a cyclic shift beats the source order, even an oracle that can change every area coefficient cannot recover the source. We prove the converse, derive the exact cost of crossing this limit, and test it against changes to attention inside two language models. In the example above, 78 of the 102 newly correct paragraphs were beyond the reach of any area correction.
 
-\paragraph{Related work.}
-Controlled regression tasks permit direct tests of what a Transformer
-learns from examples \citep{garg,li}. Our query is itself an ordered
-sequence, with a resolution distinct from the number of examples.
-Sensitivity bounds describe limitations of bounded attention
-\citep{hahn,rofin}. Score rescaling and finite-length computational
-shortcuts change what is attainable \citep{chiang,liu}. We isolate a
-particular second-order component of sensitivity. In stochastic approximation,
-\citet{dickinson} studied linear observations for the second iterated
-Wiener integral, and \citet{foster} analyzed expansions for L\'evy
-area. Our problem concerns the entire nonlinear endpoint. We locate
-the leading contribution in each order of its Gaussian expansion and
-show how the coarse path transports it.
+A second question is when area \emph{does} suffice. We study an in-context prediction task where examples reveal a hidden rotation law. Finer measurements resolve small loops along a path. We prove that their transported areas carry the leading improvement in optimal prediction and identify an architectural obstacle to learning it. An analytic area correction reverses all six initial losses to coarser inputs. After further training, the same theory tells us what to remove from the hidden states to undo the learned gains.
 
-\ifdefined\previewheader
-\begin{figure*}[t]
-\let\overviewcaption\caption
-\input{overview}
-\end{figure*}
-\fi
-
-\section{A query whose resolution can be varied}\label{sec:setup}
-
-Write $J(x)v=x\times v$ and $E(x)=\exp J(x)$. Given a task
-$w\in\R^3$ with $|w|\le a<1$, draw independent centered Gaussian
-pairs $(X,Y)$ with covariance
-\[
- \begin{pmatrix}I&-J(w)\\ J(w)&I\end{pmatrix}.
-\]
-The context $C$ contains $n$ ordered pairs. For an independent path
-of $r$ pairs, the observation and target are
-\begin{equation}\label{eq:target}
- Z_i=X_i+Y_i,\qquad
- T_r=\prod_{i=1}^r E(X_i/\sqrt r)E(Y_i/\sqrt r).
-\end{equation}
-Factors appear in increasing order from left to right. The $1/\sqrt r$
-scale keeps the time horizon fixed. The vectors $Z_i$ are independent
-$N(0,2I)$ and jointly independent of $(w,C)$. Meanwhile
-$\E[X\times Y\mid w]=2w$. Swapping the two members of every pair
-implements task $-w$, leaving every observed $Z_i$ unchanged.
-This provides a paired counterfactual test with an exact second label.
-
-Define $\phi_0(t)=1$ and $\phi_p(t)=\sqrt2\cos(p\pi t)$ for $p>0$.
-The orthogonal discrete cosine synthesis matrix has entries
-\[
- (Q_r)_{ip}=r^{-1/2}\phi_p((i-1/2)/r)
-\]
-for $1\le i\le r$ and $0\le p<r$. Let $\xi=Q_r^\top Z/\sqrt2$.
-The resolution-$m$ network receives $\sqrt2Q_m\xi_{<m}$.
-Each token again has law $N(0,2I)$. For $k<m$ the coarse
-view is recovered by applying $Q_m^\top$, retaining the first
-$k$ rows and applying $Q_k$. Write $L=\xi_{<k}$ and
-$H=\xi_{k:m}$ with the upper endpoint excluded. Their rows are
-independent standard three-dimensional Gaussians. The principal
-comparison uses $n=64$, $k=16$, $m=64$ and $r=1024$.
-
-\subsection{Measuring the two contributions to reversal}
-Use $|M|_*^2=\tr(M^\top M)/3$ and the population inner product
-$\langle F,G\rangle=\E\tr(F^\top G)/3$. Write
-$\|F\|^2=\langle F,F\rangle$ and $R(F)=\|F-T_r\|^2$.
-The predictor may output any real $3\times3$ matrix.
-
-For fitted models $f(C,L)$ and $g(C,L,H)$ define
-$\bar g=\E[g\mid C,L]$, $b=g-\bar g$, and
-\[
- d=R(\bar g)-R(f),\quad V=\|b\|^2,\quad c=\langle b,T_r\rangle.
-\]
-Orthogonality to functions of $(C,L)$ gives the exact identity
-\begin{equation}\label{eq:gap}
- \boxed{\Delta=R(g)-R(f)=d+V-2c.}
-\end{equation}
-The term $d$ compares two predictors on common information.
-The response to new frequencies costs $V$ and earns $2c$ through
-alignment with the target. A fine model with $V<2c$ benefits from
-the added band but can still lose if $d>2c-V$.
-
-Replace $H$ by an independent copy, keeping $w,C,L$ fixed. Denote
-the coupled predictions and endpoints by primes. Then
-\begin{equation}\label{eq:replicas}
- V=\tfrac12\|g-g'\|^2,\qquad
- c=\tfrac12\langle g-g',T_r-T'_r\rangle.
-\end{equation}
-These identities follow by conditioning on $w,C,L$. They allow
-estimation of $d$ by subtraction. Setting $H$ to zero changes the
-input law and does not implement this conditional average.
+The two experiments put different demands on the same geometric signal. A paragraph has a first sentence. A small closed loop contributes to a rotation through its orientation, wherever we start tracing it.

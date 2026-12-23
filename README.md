@@ -1,53 +1,34 @@
-# When Higher Resolution Hurts In-Context Prediction
-
-**Signed Area and the Cost of Missing Order in Transformers**
+# When Does Order Change a Transformer’s Decision?
 
 Daoyu Dong · Research draft
 
-[Two-column paper](artifacts/paper.pdf) · [ICLR format preview](artifacts/iclr-preview.pdf) · [中文导读](README.zh-CN.md) · [Reproduce the results](REPRODUCE.md)
+[Two-column paper](artifacts/paper.pdf) · [Same text in the ICLR template](artifacts/iclr-preview.pdf) · [中文导读](README.zh-CN.md) · [Reproduction guide](REPRODUCE.md)
 
-The same sum can describe two turns in either order. The final orientation depends on which turn came first. Can a Transformer use examples to resolve this ambiguity, and will a more detailed query always help?
+A paragraph starts with one sentence. Which order of the next three sentences has the highest likelihood? Both frozen language models benefit from seeing the opening. Put a shuffled copy of the continuation above it, and they almost always choose the order they just saw.
 
-In this task every coarse query can be recovered exactly from its fine counterpart. An optimal predictor can discard extra information. In six paired training runs, the encoder with the finer query initially made larger errors in every pair.
+![A triangle traced from three starting points, the attention cut, and the measured change in WikiText recovery](artifacts/overview.png)
 
-![Two turn orders, the nested measurements, and held-out risk gaps](artifacts/overview.png)
+On 86 ACL short-paper abstracts Qwen2.5-1.5B and SmolLM2-1.7B each recover 15 continuations. Keeping every token and cutting direct attention from prediction positions to the shuffled copy raises both counts to 77. Across all six displays per paper, the corresponding accuracies rise from 16.9% to 90.7% and from 17.4% to 89.9%.
 
-## What changes the ranking?
+## What changed?
 
-At a fixed number of examples, we vary the number of cosine coefficients per axis. The loss is squared Frobenius error divided by three. The following risks come from a shared holdout of 16,384 episodes, averaged over six models.
+A signed area records direction around a loop. It assigns the same score to ABC, BCA and CAB. We prove that an arbitrary area correction can make an order win exactly when it already leads its cyclic shifts. We also give the minimum squared change needed within the cycle to overcome this limit. For each model, 42 newly correct decisions on the original short-paper panel require such a change.
 
-| Query and prediction | Mean risk |
-|---|---:|
-| 16 coefficients | 0.15898 |
-| 64 coefficients | 0.17285 |
-| 64 coefficients plus a signed-area correction | 0.14270 |
+In contextual rotation prediction, small loops in the newly visible frequency band carry the leading gain from finer measurements. An analytic area correction reverses all six initial losses. Three fine encoders eventually win through training alone. Removing the alternating component after the third block erases all three wins on fresh paths. Matched orthogonal edits preserve them.
 
-The new frequencies trace small loops. Their orientation determines a signed area, and the coarse trajectory determines how to rotate that area into the output frame. We prove that this interaction accounts for the leading improvement available to an optimal predictor. A mixed-derivative bound limits access to it for smooth full attention with fixed architecture and uniformly bounded parameters.
+## Reproduce the study
 
-The measured gap has two parts. In the initial models, 52% of the mean gap comes from the response to the added band. The rest is present even after averaging over those coefficients. The [risk decomposition](paper/figures/decomposition.tex) gives the individual training seeds.
+- [Decision theory tests](decision/README.md) include the attention masks, row controls, the six-display sweep, per-case decisions and the exact cyclic bound.
+- [Inside the networks](mechanism/README.md) covers hidden-state interventions, head decompositions and key/value substitutions.
+- [Language results](language/README.md) include complete permutation scores, pair transfer, four-of-eight decisions and a sentiment control.
+- [Rotation experiments](reversal/) and [training](attention/) provide 66 model checkpoints, numerical integration checks and batch-level measurements.
+- [The paper source](paper/body.tex) drives both layouts. [Inventory](artifacts/inventory.csv) and [checksums](SHA256SUMS) cover the weights, numerical results and PDFs.
 
-After 9,600 more updates, three of the fine models win. We estimate how much of each model's response lies along the predicted area direction using outputs alone. On fresh paths, removing this single direction erases all three wins. Removing the rest of the alternating response preserves them. See the [per-seed results and standard errors](artifacts/tables/direction.csv).
-
-This is a controlled rotation problem. The asymptotic result gives a sufficient condition for reversal. It does not determine a training step at which a particular network will overtake another. The analytic correction uses the known rotation law and additional computation.
-
-## Inside the repository
-
-* [Manuscript and proofs](paper/) include a quantitative bound on the part of the target innovation outside the alternating quadratic space. Both PDFs share the same source text.
-* [Initial training and replication](attention/) include the model, synthetic generator, auxiliary diagnostics, recorded evaluations and 30 checkpoints.
-* [Reversal study](reversal/) contains conditional sampling, correction, continuation, functional interventions and 36 additional checkpoints. Download the [interactive experiment panel](reversal/findings.html) and open it locally to switch between seeds and controls.
-* [Data inventory](artifacts/inventory.csv), [file checksums](SHA256SUMS) and [analysis tables](artifacts/tables/) cover the archived run. Synthetic paths are regenerated from seeded scripts. The optional BROAD reconstruction comparison includes derived errors and [split metadata](motion/results/episodes.json). Raw recordings are available upstream.
-
-## Quick start
-
-With the [dependencies](requirements.txt) installed, run the following commands from the repository root.
+After installing the [analysis dependencies](requirements.txt), run the following from the repository root. Rebuilding statistics from archived scores needs no pretrained language model.
 
 ```sh
 sha256sum -c SHA256SUMS
 make check
 make verify
-make paper
+make first-page
 ```
-
-The first two commands need no GPU or neural network training. The [reproduction guide](REPRODUCE.md) maps the figures and numerical claims to data files and includes complete evaluation and training commands.
-
-The primary PDF follows a custom two-column preprint layout. The companion uses the single-column ICLR 2027 style with a draft header. This repository contains a working manuscript.

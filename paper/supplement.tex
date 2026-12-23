@@ -1,6 +1,6 @@
-\section{Experimental details}\label{app:methods}
+\section{Rotation experiments}\label{app:methods}
 \subsection{Training and selection}
-Each demonstration is a single slot with the two vectors in order.
+Draw $w$ uniformly from the ball of radius $0.8$. The encoder has four pre-normalized blocks with four heads, width 64, feed-forward width 128 and 136,137 parameters. Each demonstration is a single slot with the two vectors in order.
 There are no positions across demonstrations. The query position
 $t=(i-1/2)/m$ has twelve features $\sin(j\pi t),\cos(j\pi t)$,
 $1\le j\le6$, linearly mapped into the query embedding. The
@@ -35,6 +35,19 @@ column gives the risk after adding the full correction.}
 Seed & $R(f)$ & $R(g)$ & $d$ & $V-2c$ & $\langle g,A\rangle$ & $R(g+A)$\\
 \midrule
 \tableinput figures/continued.tex
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htb]
+\centering\small
+\caption{Initial gaps in thousandths on 8,192 coupled episodes. Each pair uses the same drift, examples and path.}
+\label{tab:decomp}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+Seed & $d$ & $V$ & $2c$ & $V-2c$ & $\Delta$\\
+\midrule
+\tableinput figures/decomposition.tex
 \bottomrule
 \end{tabular}
 \end{table}
@@ -130,7 +143,12 @@ checkpoints and this family of comparisons. The matched analysis
 was motivated by the full-removal experiment.
 
 \subsection{Calibration without endpoint labels}
-For the final single-direction experiment we estimate the numerator
+Decompose $\cA g=u+e$ with $u=\eta A$. Since $u\in\cW$ and $\cW$ lies in the range of $\cA$, the best approximation property gives
+\begin{equation}\label{eq:lower}
+ 1-\frac{\|\cA g-u\|^2}{\|\cA g\|^2}
+ \le \frac{\|\operatorname{proj}_{\cW}g\|^2}{\|\cA g\|^2}
+\end{equation}
+when the denominator is positive. For the final single-direction experiment we estimate the numerator
 of $\eta$ by the sample version of
 $\tfrac12\langle g-g',A-A'\rangle$ and its denominator by that of
 $\tfrac12\|A-A'\|^2$. We take the ratio after averaging, retain
@@ -161,7 +179,9 @@ Seed & $\eta$ & $S$ & Intact & $-u$ & $-e$ & Both & $f+u$\\
 \end{tabular}
 \end{table}
 
-\paragraph{Reproducibility.}
-The \href{https://github.com/ddy314/icl-query-resolution}{project repository}
-contains checkpoints, batch-level measurements and scripts for
-the figures, data checks and numerical integration tests.
+\subsection{Internal and context controls}
+The sign and swap projection uses eight signed versions of $H$ and the same eight for each of three column swaps. For each axis pair take the signed average weighted by the product of the two axis signs, then half the difference before and after the swap. The three parity classes are orthogonal, and each swap preserves its class. The resulting sum is an orthogonal projector. Hidden interventions evaluate the orbit up to the selected block, edit the reference run and continue to the original label. Removing only the readout, query or demonstration component after block three raises mean risk by 0.00867, 0.00338 or 0.00006 on the three winners.
+
+On the 8,192-path tracing stream, the full query edit at block two raises risk by 0.00590. Transplanting its block-three readout alone raises risk by 0.00237. Restoring the intact readout to the edited run leaves an increase of 0.00276. The two effects interact downstream.
+
+Exchanging the two turns in every demonstration while holding the query fixed raises mean final risk across six seeds from 0.10004 to 0.54897. Scoring against the corresponding exchanged target restores 0.10041. Substituting another task's examples gives 0.33687.

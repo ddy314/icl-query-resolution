@@ -1,0 +1,71 @@
+\section{When area is enough}\label{sec:rotation}
+
+Why should a model ever rely on a signal that cannot find the first item? Consider tracking a sequence of turns. Pairwise order now has a physical effect. Turn left, tilt up and undo the two turns in the same order. The individual increments sum to zero, yet the final orientation changes. For small turns the leading displacement is proportional to the signed area of the loop.
+
+\subsection{A controlled in-context experiment}
+Each task draws a hidden vector $w$ with $|w|\le a<1$. Write $J(x)v=x\times v$ and $E(x)=\exp J(x)$. The context $C$ gives $n$ independent examples of two successive turns, drawn from
+\[
+ (X,Y)\mid w\sim N\!\left(0,
+ \begin{pmatrix}I&-J(w)\\ J(w)&I\end{pmatrix}\right).
+\]
+A fresh path of $r$ pairs supplies a query and a target,
+\begin{equation}\label{eq:target}
+ Z_i=X_i+Y_i,\qquad
+ T_r=\prod_{i=1}^r E(X_i/\sqrt r)E(Y_i/\sqrt r).
+\end{equation}
+Products run left to right in time. Every task gives the same independent $N(0,2I)$ observations $Z_i$, whereas $\E[X\times Y\mid w]=2w$. The examples carry information about the drift that the sums lack. Swapping the turns within every pair changes $w$ to $-w$ and leaves the query fixed.
+
+We vary the number of cosine coefficients of $Z$ retained per axis. A fine query contains the first $k$ modes $L$ and the next $m-k$ modes $H$. An orthogonal synthesis produces $m$ tokens with the original marginal law. Applying the inverse transform, truncating and synthesizing again recovers the coarse input exactly. Both networks see the same demonstrations.
+
+Let $f(C,L)$ and $g(C,L,H)$ denote the fitted predictors. Measure squared Frobenius error divided by three. Put $\bar g=\E[g\mid C,L]$, $b=g-\bar g$, $V=\|b\|^2$ and $c=\langle b,T_r\rangle$ under the corresponding population inner product. Orthogonality yields
+\begin{equation}\label{eq:gap}
+ \Delta=\underbrace{R(\bar g)-R(f)}_{d}
+              +\underbrace{V-2c}_{\text{cost of the new band}} .
+\end{equation}
+A model can gain from the band and still lose overall. For example, after training, seed 251 gains 0.0020 from $H$ but falls behind by 0.0117 on the shared input.
+
+\begin{figure*}[t]
+\wideplot{signal}
+\caption{\textbf{Where the useful variation lies.}
+The integral of a high-frequency band traces a closed loop. Its local areas must be expressed in the moving frame of the coarse path. The middle panel compares the alternating share of available and learned variation at $k=16,m=64$. The right panel measures how much of the known-task gain an analytic correction recovers with 64 examples, $m=4k$ and $r=4096$.}
+\label{fig:signal}
+\end{figure*}
+
+\subsection{Locating the information gained}
+Let $P_j$ condition on the task $w$ and the first $j$ modes. The change $D=(P_m-P_k)T_r$ in the optimal known-task prediction satisfies $c=\langle b,D\rangle$. How much of $D$ can be recovered by area alone?
+
+The integral of $H$ returns to zero since all its modes have zero mean. As in \eqref{eq:polygon}, every signed area is an alternating product of two steps. Here the steps are infinitesimal, and the low frequencies continuously rotate their frame. We compute $A$ by splitting time into intervals, rotating each local area into the initial frame and applying their sum to the coarse endpoint. We estimate $w$ from half the mean cross product in the context. Appendix~\ref{app:banddef} gives the formula and precise hypotheses.
+
+\lead{Gain and obstruction.}
+For $m/k\to\alpha>1$ finite and $m=o(r)$ as $k\to\infty$, Theorem~\ref{thm:band} gives
+\[
+ \|D\|^2=\frac{8}{\pi^2}\Big(\frac1k-\frac1m\Big)+o(k^{-1}).
+\]
+With a consistent drift estimate and a slowly refining frame, $\|D-A\|^2=o(k^{-1})$. Thus adding $A$ to \emph{any} coarse predictor recovers the leading gain. The key step in the proof is a jump. Interchanging two nearby times in a rotation product changes their matrix order. The jump is a commutator, and its Fourier tail places two high frequencies in the same band. The remaining low frequencies transport the commutator along the path.
+
+A smooth, bounded, fixed-depth full-attention encoder faces a different scaling. The readout's second derivative in two distinct input slots is $O(N^{-2})$ for $N$ slots. Repeated-slot derivatives can be larger, but cancel from alternating products. Theorem~\ref{thm:att} bounds the energy captured in alternating quadratics by $O(m^2/N^4)$, versus order $1/m$ in the target. In this regime $c=o(1/m)$, so $\liminf m(d+V)>0$ forces the fine predictor to lose. At the lengths used in our experiments, we measure both terms directly.
+
+\begin{figure*}[t]
+\wideplot{dynamics}
+\caption{\textbf{Learning the signal and taking it away.}
+Negative gaps favor the fine encoder. Each trajectory follows one matched pair on the same 4,096 episodes. For the three final winners we intervene after block three and rerun the last block and readout on 16,384 new episodes. Thin bars give paired 95\% bootstrap intervals. The control rotates each removed vector by a quarter turn before subtraction.}
+\label{fig:dynamics}
+\end{figure*}
+
+\subsection{Adding the predicted signal}
+We train six pairs of four-block encoders on endpoint labels with $n=64$ examples and compare $k=16$ with $m=64$ at $r=1024$. On 8,192 coupled episodes, the mean gap is $0.01384$. Shared inputs account for $0.00665$ and the response to the extra modes for $0.00719$. The models react strongly to the band. They react weakly to its useful part.
+
+To measure that distinction, flip signs of the three axes of $H$. Keep the components odd in exactly two axes and take their antisymmetric part under exchange of those axes. Summing the three orthogonal projections defines $\cA$. It contains every predicted area and permits higher degrees as well. The alternating share is 76.4\% of the target innovation and 4.2\% of the initial network response (Figure~\ref{fig:signal}).
+
+On 16,384 held-out episodes the coarse and fine risks are 0.15898 and 0.17285. Adding $A$ to the fine output lowers risk to 0.14270 and reverses all six comparisons. On a separate control stream, using the wrong frame raises risk from 0.1722 to 0.2005. Reversing the area sign raises it to 0.2707. The direction in which each loop acts matters.
+
+
+
+\subsection{Removing what training supplied}
+After another 9,600 updates, three fine encoders overtake their coarse counterparts. Equation~\eqref{eq:ball} predicts that the same correction can now hurt. Writing $\eta=\langle g,A\rangle/\|A\|^2$ and $\tau=\langle T_r,A\rangle/\|A\|^2$, a unit addition helps exactly when $\eta<\tau-1/2$. We estimate $\tau=0.958$. Seed 419 moves from $\eta=0.108$ to $0.593$. Adding $A$ to its final prediction increases risk from 0.0730 to 0.0834.
+
+We next apply \eqref{eq:transport} to the hidden states with $P=\cA$. In a depth scan on 4,096 paths, removing the component after blocks one through four increases mean risk for the winners by 0.00155, 0.00839, 0.01548 and 0.01623. We select block three to leave a full block for recovery.
+
+On new paths, the mean gap moves from $-0.01243$ to $+0.00263$ with a 95\% interval of $[0.00198,0.00329]$. All three advantages disappear. An equal-length orthogonal edit preserves each one (Figure~\ref{fig:dynamics}). The response coefficient $\eta$ falls from 0.387 to 0.010 under removal and remains 0.368 under the control. Even at the output, subtracting just the fitted multiple $\eta A$ reverses each win. Subtracting the rest of the alternating response enlarges each win (Table~\ref{tab:direction}).
+
+Where does the signal travel? On 8,192 further paths, we remove the query component after block two. In an otherwise intact run we then substitute either the resulting keys or the resulting values at the third block's readout. Risk rises by 0.00015 for keys and 0.00222 for values. The paired difference is 0.00208 $[0.00191,0.00224]$. At this step the readout chiefly uses information that the query tokens already carry.

@@ -1,0 +1,40 @@
+\section{Ordering experiments and derivations}\label{app:language}
+
+\subsection{Area and position on a permutation orbit}
+Orient each unordered edge $i<j$ from $i$ to $j$ and collect its incidence vector $e_i-e_j$ in a column of $D$. Let $X_{\pi,ij}$ be $+1$ if $i$ precedes $j$ and $-1$ otherwise. Since $DD^\top=nI-\ind\ind^\top$, the edge projector onto circulations is $K=I-D^\top D/n$. Direct counting gives
+\[
+ X^\top X/n!=(I+D^\top D)/3 .
+\]
+An edge has squared sign one. Signs of disjoint edges are uncorrelated. Two edges with a shared endpoint have correlation $1/3$ if they point the same way there and $-1/3$ otherwise, by the six relative orders. Consequently $3XKX^\top/n!$ projects onto the area space and its rank is $(n-1)(n-2)/2$. Reversing consecutive items also recovers their edge weight from the change in the score, establishing injectivity directly.
+
+Position scores have the form $\sum_r b_{r,\pi_r}$. Removing row and column means leaves $(n-1)^2$ free entries. If the resulting score is constant, transposing any two items at any two positions forces each two-by-two additive contrast to vanish. The centered table must be zero. This proves the dimension claim in \eqref{eq:six}. For three items $XK$ spans $s$. The area projection then equals cyclic averaging minus the grand mean.
+
+For the hidden patch in \eqref{eq:pair}, a given aligned token occurs in the last sentence in only two orders. If an edit $h$ is supported on these two rows then
+$\|Ph\|^2=\|s^\top h\|^2/6\le\|h\|^2/3$ by Cauchy--Schwarz. Opposite changes in those rows attain equality. A causal edit confined to the final sentence therefore also moves other components. The score decomposition is taken after all later nonlinearities.
+
+\subsection{Completing a partial order}
+There are $n!/k!$ completions of a fixed order on $k$ targets. The $n-k$ outside items fill $k+1$ gaps. Each weak composition has $(n-k)!$ realizations. A given internal gap is empty with probability
+$\binom{n-1}{k-1}/\binom nk=k/n$. For a target and an outside item, the events of immediate precedence and immediate succession have equal probability by exchange of the two neighboring gaps and reversal of their contents. Swapping names does the same for two outside items. Skew symmetry cancels these contributions, proving \eqref{eq:completion}.
+
+We enumerate all 40,320 orders, all 70 subsets and all 28 basis edges to check the mean identity. We average over subsets within a paper. Replacing the maximum by the mean repairs 13.5\% and 13.7\% of all subset decisions for Qwen and SmolLM2. Of all decisions 8.0\% and 7.4\% are repaired despite a cyclic competitor ahead of the source under the maximum. Only retaining the within-orbit part of the change gives 21.5\% and 18.9\% accuracy, while retaining the cyclic average gives 18.7\% and 17.4\%.
+
+\subsection{Inputs and uncertainty}
+We run the public Qwen and SmolLM2 instruction checkpoints \citep{qwen,smol} in half precision with raw text. A sentence is encoded with a leading space and concatenated as a token block. WikiText-2 validation supplies 48 calibration paragraphs. Test uses 192 paragraphs with at most six per article. The \href{https://aclanthology.org/2025.acl-short.0/}{ACL 2025 short-paper volume} supplies all 86 abstracts passing the four-sentence filter. We split at sentence-final punctuation followed by an uppercase letter, require four distinct sentences of at least five words each, and cap their combined length at 120 words. The analysis of hidden states, pairs and completions uses separate \href{https://aclanthology.org/2025.acl-long.0/}{long papers}. We score agreement with the published order. Another coherent order can receive zero credit.
+
+The copy is drawn from a shuffled list of the six permutations with counts differing by at most one. The lead follows a blank line. We retain initial newlines in every run, preserving access to initial positions \citep{sinks}. The control uses the next paragraph in the shuffled panel from a different article, tiled or truncated to match the copy's token count. Each paper contributes once to each main contrast. We also change the copy order within a paper and repeat the test using a formatted list (Table~\ref{tab:extra}).
+
+For 95\% intervals we use 4,000 paired percentile bootstrap draws over WikiText articles or ACL papers, conditioning on the assigned prefixes, calibration data and checkpoints. For internal rotation edits we average the selected seeds on each batch of 32 paths before resampling batches. All intervals are pointwise unless specified. They describe evaluation uncertainty with training runs held fixed.
+
+\input{rowtest}
+
+\subsection{Interventions in the residual stream}
+Midpoints are blocks 14 of 28 and 12 of 24. We remove the component before final normalization and vocabulary projection. The same-length control maps each vector $(x,y)$ split into halves to $(-y,x)$. On the 128 long papers, control minus removal in signed nats is 0.843 $[0.664,1.034]$ and 0.639 $[0.442,0.845]$. On 96 WikiText paragraphs removal changes the signed means from 1.387 and 1.543 to 0.979 and 1.149. Adding the pair prediction after removal gives 1.541 and 1.578.
+
+For explicit attention we apply the causal mask before aligning both axes of each attention matrix. The clean runs agree on all top choices with the native implementation on the 64-paper panel. The maximum entrywise decomposition error is below $4\times10^{-6}$. Averaging weights in native absolute positions before alignment yields a template preserving causal support and row sums. Removing only its contribution to $a(W)\bar V$ leaves coefficients 1.245 and 0.721. Removing the remaining contribution instead leaves 0.664 and 0.692. Compared with the latter edit, a matched orthogonal perturbation within each head gives contrasts of 1.839 $[1.398,2.269]$ and 1.213 $[0.629,1.796]$.
+
+On the separate 256-paper prefix panel, subtracting the positive-minus-negative control effect yields 95\% intervals $[0.367,0.635]$ and $[0.154,0.478]$ for the signed contrast. Positive edits change accuracy by $+2.34$ and $-1.56$ points, with intervals $[-0.78,5.47]$ and $[-4.30,1.17]$. A fixed head-gain direction estimated from validation pairs also gives intervals covering zero for its signed contrast against a random control in both corpora and models.
+
+\subsection{Transfer to other decisions}
+For four sentences, put half the difference of the two ordered pair log likelihoods on each edge. Project with $K$, score with $X$ and fit one scalar by least squares against the area projection of validation scores. On the ACL panel this explains 87.0\% and 86.1\% of area energy. Using Qwen pairs to predict the SmolLM2 component gives 70.2\%, and swapping the roles gives 60.4\%. On 192 WikiText paragraphs full recovery is 34.9\% and 41.7\%, falling to 19.8\% and 28.1\% without area. On 40 further five-sentence paragraphs the corresponding changes are 30.0\% to 17.5\% and 20.0\% to 5.0\%.
+
+When the target is sentiment, permuting four demonstrations leaves the label fixed. On 128 SST-2 queries, area accounts for only 2.7\% and 2.4\% of order-induced probability variation. Averaging over ABCD, CDAB, DCBA and BADC cancels both area and centered additive positions by reversal and position balance. On 384 fresh queries this gives 81.1\% and 89.6\% accuracy, close to 81.0\% and 89.5\% under four cyclic shifts. The large effects in sentence recovery depend on a task whose answer involves order.

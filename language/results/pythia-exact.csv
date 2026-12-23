@@ -1,0 +1,4 @@
+model,panel,intact_only,edited_only,p_exact
+pythia,short,32,10,0.0009406740282429382
+pythia,contiguous,31,13,0.009559878856634896
+pythia,spaced,15,4,0.0192108154296875

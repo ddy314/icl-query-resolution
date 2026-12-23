@@ -1,0 +1,113 @@
+{
+  "scores": {
+    "pythia-dev4.csv": {
+      "sha256": "6da371079854dfc401d4ae3e56165739ed5bad600fbfa790bdebdac27e841345",
+      "rows": 1728
+    },
+    "pythia-test4.csv": {
+      "sha256": "bbf63cff49f84e9956e894459fb4a88f6c11c8c2132120cea88f76a845cd9f3a",
+      "rows": 6912
+    },
+    "pythia-test5.csv": {
+      "sha256": "48867866c8beded647c9da22a39f03f97d28ffb87ad33d3de4fa23bf0e04f8b3",
+      "rows": 5600
+    },
+    "pythia-acl4.csv": {
+      "sha256": "08c1f3fc160e43433ae05a552f9e6f14aa66be56ab5cb57a984202065eb39ddb",
+      "rows": 4608
+    },
+    "pythia-sst.csv": {
+      "sha256": "59d5ca26b653d56ef4b484354e5c39832ec50b9df20995709f8bf490c33e501e",
+      "rows": 9216
+    },
+    "pythia-gap.csv": {
+      "sha256": "3ae32dc9ea26f2c369a5e49418617d9a82e0874997f379cc32b0a269b4befcb2",
+      "rows": 4608
+    },
+    "qwen-dev4.csv": {
+      "sha256": "8182768338ced69226c4e19fd1586ecddc4581cd04fe362d845ac4f08749c8fb",
+      "rows": 1728
+    },
+    "qwen-test4.csv": {
+      "sha256": "96107e7241c6b9b9ec8397b6b7f411b8907961c9eb9a7c1dceb7efd522975d75",
+      "rows": 6912
+    },
+    "qwen-test5.csv": {
+      "sha256": "728d310c550f93fddd60264edb72980b7840216ac020f32290ac81d67e006904",
+      "rows": 5600
+    },
+    "qwen-acl4.csv": {
+      "sha256": "5201d9ef20e4da35a6d7ec202be0d785a818b87a423302a7326fb396a11621f1",
+      "rows": 4608
+    },
+    "qwen-sst.csv": {
+      "sha256": "8839e9f7d13a61ff5acf7938a9b40d340285f14183356e046980ac26b8e5a191",
+      "rows": 9216
+    },
+    "qwen-gap.csv": {
+      "sha256": "e203fec68f4ef80ce668b7e67df87b6ed3a94314310ebe8103e86dc5bc84d05e",
+      "rows": 4608
+    },
+    "qwen-heldout.csv": {
+      "sha256": "160c585a70c963e67736a8fb0f58747d3a9191ef5af1435aa26f2482da36e8c7",
+      "rows": 6416
+    },
+    "qwen-acl8.csv": {
+      "sha256": "9f736b73fc71f2404ca56153ba68498a442bb8fcad110b43fd918095f6be64f2",
+      "rows": 14336
+    },
+    "smol-dev4.csv": {
+      "sha256": "41989c5a8684411b5176e412d65857b71441bb8335b4b6f45dc33cd5eac502d2",
+      "rows": 1728
+    },
+    "smol-test4.csv": {
+      "sha256": "223ed7667c626bc099d249777a98589501f6b3539fe0cb48a8ad2881099e2ab0",
+      "rows": 6912
+    },
+    "smol-test5.csv": {
+      "sha256": "8fddd24ffc0f246eece6b578f9c42bb9a54d0a6da311450594a9bef4884439b1",
+      "rows": 5600
+    },
+    "smol-acl4.csv": {
+      "sha256": "a0bfcfafe23b193d35691a6c756025dfe5fa0735f7bf466b4ae147c1335d54e6",
+      "rows": 4608
+    },
+    "smol-sst.csv": {
+      "sha256": "ad9c56f307173e26c509f541329a5640d254da2f9c3bb0c58860050f052a91bc",
+      "rows": 9216
+    },
+    "smol-gap.csv": {
+      "sha256": "b7f25038341edbf2a88ac9d8aa7382f5e20df1fc2154151c105ce6821157eda4",
+      "rows": 4608
+    },
+    "smol-heldout.csv": {
+      "sha256": "3ec584b41264372c32d8edb7b9436627a1ba5fb303f201051a8d7aa6c462b648",
+      "rows": 6416
+    },
+    "smol-acl8.csv": {
+      "sha256": "3bb4a22e3b9f134930acfc62d7cda4c0e1878be3e1c6abdb875fec2cc7774c63",
+      "rows": 14336
+    }
+  },
+  "design": {
+    "4": {
+      "P": 9,
+      "PA": 3,
+      "N": 15,
+      "Nslot": 23,
+      "PS": 0
+    },
+    "5": {
+      "P": 16,
+      "PA": 6,
+      "N": 28,
+      "Nslot": 61,
+      "PS": 6
+    }
+  },
+  "model_rows": {
+    "pythia": 32672,
+    "qwen": 53424,
+    "smol": 53424
+  }
+}

@@ -1,0 +1,4 @@
+model,panel,intact_only,edited_only,p_exact
+qwen,short,42,9,3.3888279489246997e-06
+qwen,contiguous,25,2,5.647540092468262e-06
+qwen,spaced,4,0,0.125

@@ -1,0 +1,108 @@
+\tagline{06 \quad PREDICTION FROM SHORT INPUTS}
+\section{Ranking without scoring a complete paragraph}
+The reconstruction in Table 1 starts from a score with its area removed.
+It requires full-paragraph scores. Can the pair interactions help a decoder
+that has never seen a whole paragraph? We give every decoder the same
+$n(n-1)$ short likelihoods and use no fitted parameters.
+
+\subsection{What is lost by sorting sentences individually?}
+Extend $w_{ij}=(F(ij)-F(ji))/2$ by skew symmetry, with $w_{ii}=0$.
+Write $d_i=\sum_j w_{ij}/n$. The score of an order under all pair
+comparisons has the exact decomposition
+\[
+ \underbrace{\sum_{s<t}w_{\pi_s\pi_t}}_{\text{All}}
+ =\underbrace{\sum_{s=1}^n (n+1-2s)d_{\pi_s}}_{\text{Net}}
+ +\underbrace{(XCw)_\pi}_{\text{signed area}} .
+\]
+Indeed $(I-C)w$ has entries $d_i-d_j$. Summing these differences
+gives the displayed position weights. Sorting by decreasing $d_i$ maximizes
+Net. Maximizing All is the weighted linear ordering problem. The difference
+between the objectives is precisely the interaction. Adding any single-sentence
+terms $u_i+v_j$ to $F(ij)$ changes only the gradient, since antisymmetrization
+converts them to differences. This separates pair interactions from generic
+preferences for sentences in isolation.
+
+\subsection{A local alternative with the same inputs}
+The Path decoder maximizes $H(\pi)=\sum_{t=1}^{n-1}w_{\pi_t\pi_{t+1}}$.
+Its area projection is $(6/n)XCw$. To see this, take an arbitrary edge vector
+$z$ with $Bz=0$. Conditioning on an adjacent pair gives
+$\langle H,Xz\rangle=2w^\top z/n$ by the conditional expectation on page 4.
+Since $\langle XCw,Xz\rangle=w^\top z/3$, the projection follows.
+Path $-a$ denotes the objective with exactly this term removed.
+
+\begin{tabblock}{llrrrrrr}
+Source & Model & Net & All & All $-$ Net (pp) & Path & Path $-a$ & Full\\
+\midrule
+\tableinput decoding.tex
+\end{tabblock}
+\captext{\textbf{Table 11.} Exact recovery in percent. The final column scores
+all complete paragraphs as in Tables 1 and 4. All other columns use only
+ordered pairs. Tied maximizers receive fractional credit. This exploratory
+analysis reuses the shorter test panels.}
+
+\subsection{What the comparison establishes}
+On the 128 ACL abstracts, retaining the area term in All improves recovery
+over Net by 25.8 points for Qwen and 22.7 for SmolLM2. Path has the highest
+pair-only point estimate for both models there. Full paragraphs still perform
+better. Neither the amount of energy recovered in Table 1 nor the gain over
+Net measures how close a pair-only decoder is to full-context performance.
+
+\clearpage
+\begingroup\setlength{\parskip}{3pt}\renewcommand{\arraystretch}{1.05}
+\tagline{07 \quad NESTED INPUTS}
+\section{Does extra context help order the same four sentences?}
+Take the first eight sentences of each of 256 further ACL abstracts.
+These papers appear in neither previous panel. Each model sees the 56
+ordered pairs in isolation. From these scores we can compute the objective
+for every one of the $8!=40{,}320$ orders without a full-passage model call.
+
+For each four-element subset $S$, predict the relative order within $S$.
+The short rule uses only the 12 scores in $S$. The long rule ranks all
+eight items and restricts its ranking to $S$. The prediction target and
+the overlapping scores are identical. An unrestricted optimal rule can
+ignore the extra scores. A fixed decoder need not do so.
+
+\begin{tabblock}{llrrrrrr}
+& & \multicolumn{3}{c}{Exact order of four} & \multicolumn{2}{c}{Pair accuracy} & All eight\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-7}
+Model & Rule & Short & Long & Change (pp) & Short & Long & Exact\\
+\midrule
+\tableinput nested8.tex
+\end{tabblock}
+\captext{\textbf{Table 12.} Percent. Average over the 70 subsets within each
+paper, then over papers. Pair accuracy is the fraction of the six comparisons
+in the subset that are correct. Each pair has equal multiplicity, so long
+pair accuracy also equals accuracy on all 28 pairs. All eight is a separate,
+harder target. We average over tied maxima of each objective.}
+
+\subsection{Which part of a change is associated with area?}
+Let $\Delta$ be the long minus short difference in exact four-item accuracy.
+Subtract the corresponding $\Delta$ with the objective's area removed.
+This difference of differences isolates the effect of retaining that component
+on the change in performance, even when the argmax is nonlinear.
+
+\begin{tabblock}{llrrr}
+Model & Contrast & Short gain & Long gain & Difference\\
+\midrule
+\tableinput nested_delta.tex
+\end{tabblock}
+\captext{\textbf{Table 13.} Gain from retaining area, in percentage points,
+for All and Path. Intervals use 256 papers as the sampling units.
+The 17,920 subsets are dependent observations.}
+
+\input{long_interpretation}
+
+\subsection{A necessary condition for a change under Net or All}
+If $w_{ij}=d_i-d_j$, both rules rank every subset by the same underlying
+scores, up to ties. In general, write $\Gamma_{ijk}=w_{ij}+w_{jk}+w_{ki}$.
+For a set $S$ containing $i,j$, the Net margin satisfies
+\[
+ d_i(S)-d_j(S)=w_{ij}-|S|^{-1}\sum_{k\in S}\Gamma_{ijk}.
+\]
+This follows by expanding the sum. A strict Net reversal therefore requires
+a nonzero triangle circulation. These circulations vanish simultaneously
+exactly for gradients, by choosing any one item as an anchor.
+Nonzero area does not force an error or determine the direction of a change.
+
+\endgroup
+\clearpage

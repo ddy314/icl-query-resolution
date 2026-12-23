@@ -1,6 +1,6 @@
-A shuffled copy of a passage can override its opening sentence.
-In two frozen Transformers, blocking direct attention to the copy raises ordering accuracy from 17\% to 90\% on 86 abstracts.
-We prove that signed area can recover an order exactly when it beats its cyclic shifts.
-Two thirds of the repairs require changing the starting point.
-In rotation prediction, signed area captures the leading gain from finer measurements.
-Three of six encoders learn this advantage. Removing the alternating component from their hidden states erases all three gains.
+A shuffled copy of a paragraph can lead a Transformer to ignore its opening sentence.
+On 86 research abstracts, blocking direct attention to the copy raises sentence ordering accuracy from 17\% to 90\% in two frozen language models.
+We prove that a signed area correction can make the original order win if and only if it already outranks all its cyclic shifts.
+Two thirds of the corrected decisions require a change of starting point.
+In rotation prediction, signed area captures the leading benefit of finer measurements.
+Removing the alternating component of hidden states eliminates that benefit in all three encoders that learned to use it.

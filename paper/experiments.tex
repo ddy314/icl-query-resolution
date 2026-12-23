@@ -1,7 +1,7 @@
 \section{A shuffled copy overrides the lead}\label{sec:copy}
 
 \subsection{One target, two sources of order}
-Take the first four sentences of a paragraph. Keep the opening sentence $L$ and permute the remaining three, denoted $A,B,C$ in source order. For each candidate $\pi$ we sum the log probabilities of all its tokens under a frozen causal language model. The candidate with the highest score wins. Each comparison reuses the same six continuations, with identical token counts. We test Qwen2.5-1.5B-Instruct and SmolLM2-1.7B-Instruct on 192 WikiText paragraphs and 86 ACL 2025 short-paper abstracts.
+We take the first four sentences of each paragraph, hold the opening sentence $L$ fixed and permute the next three, labeled $A,B,C$ in source order. For each candidate $\pi$ we sum the log probabilities of all its tokens under a frozen causal language model. The candidate with the highest score wins. Each comparison reuses the same six continuations, with identical token counts. We test Qwen2.5-1.5B-Instruct and SmolLM2-1.7B-Instruct on 192 WikiText paragraphs and 86 ACL 2025 short-paper abstracts.
 
 The \emph{short} input scores each continuation alone. The \emph{lead} input supplies $L$. For the \emph{copy} input we place a shuffled copy of the three sentences before $L$, separated by a blank line. All six candidates see the same copy. The words repeat exactly, but the displayed order is arbitrary. The longer input contains the useful lead as well as this competing cue.
 
@@ -29,7 +29,7 @@ Input & Qwen & Smol & Qwen & Smol\\
 \end{table}
 
 \lead{The reversal.}
-On the unmarked inputs both models follow the displayed order on at least 98\% of paragraphs. With the copy visible, both fall below short on each corpus. After the cut both outperform their short baselines (Table~\ref{tab:bank}). On ACL the models each go from 15 to 77 correct choices out of 86. Replacing the copy with an equally long passage from another article changes the effect of the cut. Relative to that control the gain is 70.9 points for Qwen and 75.6 for SmolLM2 on ACL, and 42.7 and 43.8 points on WikiText. Averaging over all six ways to display the copy on every ACL paper gives the same reversal. Accuracy rises from 16.9\% to 90.7\% for Qwen and from 17.4\% to 89.9\% for SmolLM2.
+When the copy appears as plain text, both models follow its order on at least 98\% of paragraphs. With the copy visible, both fall below short on each corpus. After the cut both outperform their short baselines (Table~\ref{tab:bank}). On ACL the models each go from 15 to 77 correct choices out of 86. Replacing the copy with an equally long passage from another article changes the effect of the cut. Relative to that control the gain is 70.9 points for Qwen and 75.6 for SmolLM2 on ACL, and 42.7 and 43.8 points on WikiText. Averaging over all six ways to display the copy on every ACL paper gives the same reversal. Accuracy rises from 16.9\% to 90.7\% for Qwen and from 17.4\% to 89.9\% for SmolLM2.
 
 \begin{figure*}[t]
 \wideplot{decision}
@@ -42,7 +42,7 @@ Left, maximum possible accuracy as the allowed mean squared change within cyclic
 Cutting only the three rows predicting sentence-initial tokens brings ACL recovery to 37.2\% and 52.3\%. Leaving those rows connected and cutting the remaining prediction rows yields 89.5\% and 83.7\%. Repetition affects how the models score a sentence even after it has begun. Even when we label the list as shuffled, the full cut lifts recovery from 25.6\% to 95.3\% and from 17.4\% to 84.9\% (Table~\ref{tab:extra}).
 
 \subsection{Accounting for individual decisions}
-We compute the ceiling from the six unedited scores for each paragraph. On ACL it is 41.9\% for Qwen and 46.5\% for SmolLM2, far below the 89.5\% reached by the cut. A comparison of aggregate accuracies understates the constraint. Qwen repairs 62 decisions and loses none. SmolLM2 repairs 63 and loses one. In each model 42 of the repaired cases initially lose to a cyclic shift. Across the four comparisons, 64.5--76.5\% of repairs require moving the starting point (Figure~\ref{fig:ceiling}).
+We compute the ceiling from the six unedited scores for each paragraph. On ACL it is 41.9\% for Qwen and 46.5\% for SmolLM2, far below the 89.5\% reached by the cut. Tracking individual decisions reveals why. Qwen repairs 62 decisions and loses none. SmolLM2 repairs 63 and loses one. In each model 42 of the repaired cases initially lose to a cyclic shift. Across the four comparisons, 64.5--76.5\% of repairs require moving the starting point (Figure~\ref{fig:ceiling}).
 
 We can also replay the two parts of the observed score change. Let $F$ and $G$ be the intact and cut scores and $u=G-F$. Substituting only the area change, $F+Pu$, gives 34.9\% and 29.1\% on ACL. Substituting only $F+(I-\cyc)u$ gives 55.8\% and 60.5\%. Both margins must be positive on the same example, so the gains from the two edits need not add.
 
@@ -66,7 +66,7 @@ Consider a token of sentence $k$ in order $(i,j,k)$. Write $u_{jk}$ for its midp
 \begin{equation}\label{eq:pair}
  \widehat h_{ijk}=(u_{jk}-u_{ik})/3 .
 \end{equation}
-The two orders beginning with $k$ cancel. The two with $j$ immediately before $k$ have one sign and the two with $i$ before $k$ have the other. The factor is therefore $2/6$. The formula applies to every token by relabeling the items and accounting for the sign of its order.
+The two orders beginning with $k$ enter the contrast with opposite signs and cancel. The two with $j$ immediately before $k$ have one sign and the two with $i$ before $k$ have the other. The factor is therefore $2/6$. The formula applies to every token by relabeling the items and accounting for the sign of its order.
 
 We remove $PH_\ell$ halfway through each model and add the prediction from pairs. The mean signed coefficient falls from 2.55 to 1.62 nats for Qwen and from 2.19 to 1.47 for SmolLM2 under removal. Adding the prediction brings it to 2.72 and 2.36. Reversing that prediction drives it to 0.44 and 0.51 (Figure~\ref{fig:circuit}). The prediction tracks direction more closely than scale. Across ACL and WikiText the pooled cosines are 0.89--0.91, while explained squared variation ranges from 18\% to 31\%.
 

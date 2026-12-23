@@ -1,10 +1,16 @@
 \section{Discussion}
 
 \lead{Order and repetition.}
-Few-shot predictions vary with demonstration order \citep{lu}, and pairwise scores can support sentence ordering \citep{manku}. Repeated tokens also invite continuation by copying \citep{olsson}. The shuffled passage places those pressures in direct conflict. Our cut tests a set of attention links shared across layers. Its effect identifies a route by which repetition changes the answer. Isolating individual heads would require a more selective intervention. Following work on activation patching \citep{patch}, we report both continuous contrasts and changes of winner.
+Few-shot predictions vary with demonstration order \citep{lu}, and pairwise scores can support sentence ordering \citep{manku}. Repeated tokens also invite continuation by copying \citep{olsson}. Our experiment puts two cues in conflict. The opening sentence favors a coherent continuation, while the copy favors the order in which the sentences appeared. Our cut tests a set of attention links shared across layers. Its effect identifies a route by which repetition changes the answer. Isolating individual heads would require a more selective intervention. Following work on activation patching \citep{patch}, we report both continuous contrasts and changes of winner.
 
 \lead{Learning a rule from examples.}
 Controlled regression exposes how Transformers use demonstrations \citep{garg,li}. Here the query itself has variable resolution. The sensitivity of bounded attention \citep{hahn,rofin} matters because signed area cancels its largest local curvature terms. Architectures with different score scaling or computational shortcuts can escape such bounds \citep{chiang,liu}. Earlier work characterized linear approximation of iterated integrals and expansions of L\'evy area \citep{dickinson,foster}. The rotation calculation locates the corresponding interaction inside the nonlinear endpoint.
 
 \lead{What transfers.}
-Both tasks turn a sequence into a path. The target determines which symmetries that path may lose. For rotation, the fine path closes and the coarse path supplies the frame. For text, closing the path discards the choice of first sentence. This gives a practical test before editing a model. Compare a proposed answer with its cyclic shifts. If one of them already wins against it, strengthening an area signal alone can never produce that answer.
+Closing a path discards its starting point. In rotation prediction, the coarse path supplies the frame in which each loop acts, so the leading correction survives this loss. In sentence ordering, the starting point is part of the answer. We can tell which errors require more than an area correction before intervening in the network. It suffices to compare the original order with its cyclic shifts.
+
+\lead{Code and data.}
+The \href{https://github.com/ddy314/icl-query-resolution}{project repository} contains the intervention code, per-order scores, rotation checkpoints and scripts for reproducing the figures.
+
+\section*{AI use disclosure}
+The author used OpenAI ChatGPT and Codex to help develop mathematical arguments, design and run experiments, analyze results, prepare figures, and draft, revise and typeset the manuscript. The author takes responsibility for the paper and its scientific claims.

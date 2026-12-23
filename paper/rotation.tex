@@ -1,6 +1,6 @@
 \section{When area is enough}\label{sec:rotation}
 
-Why should a model ever rely on a signal that cannot find the first item? Consider tracking a sequence of turns. Pairwise order now has a physical effect. Turn left, tilt up and undo the two turns in the same order. The individual increments sum to zero, yet the final orientation changes. For small turns the leading displacement is proportional to the signed area of the loop.
+When can a model safely discard the starting point? Consider a sequence of turns. Turn left, tilt up and undo the two turns in the same order. The individual increments sum to zero, yet the final orientation changes. For small turns the leading displacement is proportional to the signed area of the loop.
 
 \subsection{A controlled in-context experiment}
 Each task draws a hidden vector $w$ with $|w|\le a<1$. Write $J(x)v=x\times v$ and $E(x)=\exp J(x)$. The context $C$ gives $n$ independent examples of two successive turns, drawn from
@@ -53,7 +53,7 @@ Negative gaps favor the fine encoder. Each trajectory follows one matched pair o
 \end{figure*}
 
 \subsection{Adding the predicted signal}
-We train six pairs of four-block encoders on endpoint labels with $n=64$ examples and compare $k=16$ with $m=64$ at $r=1024$. On 8,192 coupled episodes, the mean gap is $0.01384$. Shared inputs account for $0.00665$ and the response to the extra modes for $0.00719$. The models react strongly to the band. They react weakly to its useful part.
+We train six pairs of four-block encoders on endpoint labels with $n=64$ examples and compare $k=16$ with $m=64$ at $r=1024$. On 8,192 coupled episodes, the mean gap is $0.01384$. Shared inputs account for $0.00665$ and the response to the extra modes for $0.00719$. How much of this response tracks the interactions that matter for the endpoint?
 
 To measure that distinction, flip signs of the three axes of $H$. Keep the components odd in exactly two axes and take their antisymmetric part under exchange of those axes. Summing the three orthogonal projections defines $\cA$. It contains every predicted area and permits higher degrees as well. The alternating share is 76.4\% of the target innovation and 4.2\% of the initial network response (Figure~\ref{fig:signal}).
 

@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.venv/
+.build/
+tmp/
+*.log
+*.aux
+*.fdb_latexmk
+*.fls
+*.blg
+*.bbl
+*.out
+attention/figures/
+reversal/figures/
+artifacts/*.zip
+.DS_Store

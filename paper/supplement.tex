@@ -1,0 +1,167 @@
+\section{Experimental details}\label{app:methods}
+\subsection{Training and selection}
+Each demonstration is a single slot with the two vectors in order.
+There are no positions across demonstrations. The query position
+$t=(i-1/2)/m$ has twelve features $\sin(j\pi t),\cos(j\pi t)$,
+$1\le j\le6$, linearly mapped into the query embedding. The
+feed-forward nonlinearity is GELU. The final normalized readout
+maps linearly to nine entries. No orthogonality constraint is imposed.
+
+All phases use batches of 64, AdamW, weight decay $0.01$ and
+gradient clipping at norm one. For the base curriculum multiply
+each angular increment in \eqref{eq:target} by $\tau$.
+The four phases $(n,r,\tau)$ are $(32,16,.35)$, $(64,32,.65)$,
+$(64,64,1)$ and $(64,64,1)$, using the full sum sequence. Their
+durations are 900, 1,200, 2,800 and 1,100 updates and their learning
+rates are $1.2,0.85,0.60,0.16$ times $10^{-3}$. Every 200 steps
+we evaluate 512 fixed validation episodes at full scale with
+$n=r=64$ and retain the lowest matched risk. Seeds 61, 103 and
+251 were followed by 419, 701 and 953. Adaptation and continuation
+both use $n=64,r=256,\tau=1$ and learning rate $0.00019$ with
+a fresh optimizer at each transition. We save the adaptation
+endpoint and the additional 2,400, 4,800 and 9,600 update iterates.
+Both arms use the same number of updates. The 64-coefficient arm
+has higher attention cost.
+
+\begin{table}[!htb]
+\centering\small
+\caption{After 9,600 additional updates. Risks, shared cost, band
+cost and overlap with $A$ are in units of $10^{-3}$. The last
+column gives the risk after adding the full correction.}
+\label{tab:continued}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+Seed & $R(f)$ & $R(g)$ & $d$ & $V-2c$ & $\langle g,A\rangle$ & $R(g+A)$\\
+\midrule
+\tableinput figures/continued.tex
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Conditional draws and projections}
+Let $Q$ denote the first $m$ columns of $Q_r$. For fresh path
+pairs $(X',Y')$ at fixed $w$ and desired coefficients $z$, set
+\[
+ \delta=\tfrac12 Q(\sqrt2 z-Q^\top(X'+Y')).
+\]
+Add $(I-J(w))\delta_i$ to $X'_i$ and $(I+J(w))\delta_i$ to
+$Y'_i$. Indeed $Y'-X'-J(w)(X'+Y')$ is Gaussian and independent of
+$X'+Y'$. The operation preserves this residual and the unobserved
+frequencies. We use it with $z=(L,H)$ and $z'=(L,H')$, where $H'$
+is independent. We reuse the same residuals across the two band
+draws. This leaves \eqref{eq:replicas} valid because the output
+depends only on the measured coefficients and context.
+
+To estimate the energy of $D$, generate two independent sets of
+residuals at the same $z,z'$, yielding endpoints $T,T'$ and
+$\widetilde T,\widetilde T'$. Half the inner product of
+$T-T'$ and $\widetilde T-\widetilde T'$ has expectation $\|D\|^2$
+by conditional independence. For the energy in a symmetry class,
+pair its projection of $T$ over the band with
+$\widetilde T-\widetilde T'$. For the all-even class, subtract
+$(T+T')/2$ from that projection before pairing, a zero-mean change
+by exchangeability. For the network, squared projected norms
+suffice except in the all-even class. With $g_0$ the sign average,
+$\langle g_0-g_{\rm coarse},g-g'\rangle$ centers that class for
+any coarse function $g_{\rm coarse}$. For the prefix experiment
+the exact projected risk gap is
+$\langle g'_j-f'_j,g+f-2T_r\rangle$, where primes use a fresh
+common tail beyond $j$. This follows by conditioning both factors
+on the retained prefix and context.
+
+\subsection{Evaluating the signed area}
+The weight of $\xi_p\times\xi_q$ in interval $I_j$ for ordered
+indices $p,q$ in the new band is
+\[
+ \int_{I_j}\frac{\sin((p+q)\pi s)+\sin((p-q)\pi s)}{\pi p}\,ds.
+\]
+We integrate in closed form. An independent adaptive quadrature
+and rotation implementation agreed within $10^{-11}$ in double
+precision for $(k,m,B)=(3,9,5),(5,15,9),(16,64,32)$, two draws
+each. Projection of the correction returns the entire signal in
+the alternating class on these tests.
+
+After the initial intervention we estimated the coefficients of
+\eqref{eq:curve} on the replica stream and stored predicted signs
+on the grid $\lambda=0,.25,\ldots,2$ before drawing the 16,384
+holdout episodes. The signs agreed in 53 of 54 comparisons.
+For seed 701 at $1.75$ the observed gap was $+0.00019$ with SE
+$0.00098$. The grid evaluates the same quadratic on shared paths
+and serves as a calibration check.
+
+\subsection{Matched intervention contrasts}\label{app:controls}
+For each episode let $u_i$ be the alternating, globally odd or
+swap-symmetric output component, $t=\min_i |u_i|_*$, and
+$e_i=t u_i/|u_i|_*$, taking zero for zero norm. With the
+normalized matrix inner product denoted by $(\cdot,\cdot)_*$,
+\begin{align*}
+ &|g-e_i-T_r|_*^2-|g-e_j-T_r|_*^2\\
+ &\hspace{2em}=2(e_i-e_j,T_r-g)_* .
+\end{align*}
+This identity isolates the direction of the edit. The largest
+observed Frobenius norm mismatch was below $3.0\times10^{-8}$.
+
+\begin{table}[!htb]
+\centering\small
+\caption{Excess risk after matched alternating subtraction
+relative to each control, in units of $10^{-3}$. Each comparison
+uses the same 8,192 episodes as its control.}
+\label{tab:controls}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+&\multicolumn{2}{c}{$r=256$}&\multicolumn{2}{c}{$r=1024$}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Seed & Odd & Symmetric & Odd & Symmetric\\
+\midrule
+\tableinput figures/matched.tex
+\bottomrule
+\end{tabular}
+\end{table}
+
+We compute each paired contrast on 128 independent batches of
+64 examples. We use the usual Student interval for the mean of
+these batch differences, with critical value $t_{127,1-.05/48}$.
+The Bonferroni correction covers six seeds, two values of $r$ and
+two controls. The minimum lower endpoint is $0.000148$ in original
+risk units. These approximate intervals allow dependence between
+contrasts. They quantify sampling uncertainty for the fixed
+checkpoints and this family of comparisons. The matched analysis
+was motivated by the full-removal experiment.
+
+\subsection{Calibration without endpoint labels}
+For the final single-direction experiment we estimate the numerator
+of $\eta$ by the sample version of
+$\tfrac12\langle g-g',A-A'\rangle$ and its denominator by that of
+$\tfrac12\|A-A'\|^2$. We take the ratio after averaging, retain
+the sign, and evaluate both energy and risk on a disjoint stream.
+The sample fractions estimate the left side of \eqref{eq:lower}.
+A slightly negative estimate is possible when the fitted direction
+explains very little variation. The risk contrasts condition on
+the calibration stream as well as the weights. The reported energy
+fraction SEs in the data use the paired delta method. We measure the
+intervention risks directly on the new paths, so the estimated
+coefficient need not make the sample residual exactly orthogonal.
+
+\begin{table}[!htb]
+\centering\small
+\caption{Single-direction test. $S$ is the explained fraction in
+percent. Gaps are in units of $10^{-3}$. After the intact gap,
+columns remove $u$, $e$ or both from the fine model. The last
+column adds $u$ to the coarse model. All gaps use the unmodified
+coarse risk as reference.}
+\label{tab:direction}
+\setlength{\tabcolsep}{1.9pt}
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+Seed & $\eta$ & $S$ & Intact & $-u$ & $-e$ & Both & $f+u$\\
+\midrule
+\tableinput figures/direction.tex
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Reproducibility.}
+The \href{https://github.com/ddy314/icl-query-resolution}{project repository}
+contains checkpoints, batch-level measurements and scripts for
+the figures, data checks and numerical integration tests.

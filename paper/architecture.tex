@@ -1,0 +1,77 @@
+\section{Proof of Theorem~\ref{thm:att}}\label{app:attention}
+For a query slot $i$ and any slot $p$ put
+\[
+ u_{pi}=\mathbf1_{p=i}+N^{-1},\qquad
+ v_{pij}=u_{pi}u_{pj}+\mathbf1_{i=j}/N.
+\]
+At each fixed layer the first derivative of the state at $p$ in
+slot $i$ is bounded by $K u_{pi}$ and its second derivative in
+$i,j$ by $K v_{pij}$. The extra term for a repeated slot is
+essential. The bounds hold at input. Tokenwise maps with bounded
+derivatives preserve them because $u_{pi}u_{pj}\le v_{pij}$.
+
+For a head at $p$ write attention as a ratio of averages over $q$
+of $e^{s_{pq}}v_q^{\rm val}$ and $e^{s_{pq}}$, where $v_q^{\rm val}$
+is the value vector. Normalization bounds scores and values.
+For each summand, the first derivative is bounded by
+$K(u_{pi}+u_{qi})$. By the chain rule a bound on the second is
+\[
+ K\big(v_{pij}+v_{qij}+u_{pi}u_{qj}+u_{pj}u_{qi}\big).
+\]
+Averaging preserves the claimed scales since the averages of
+$u_{qi}$ and $u_{qi}u_{qj}$ are $2/N$ and
+$3/N^2+\mathbf1_{i=j}/N$, respectively. The denominator stays
+bounded away from zero. The quotient rule and residual additions
+complete induction. At the readout,
+$\|\partial_i g\|_{\rm op}\le K/N$ and
+$\|\partial_i\partial_jg\|_{\rm op}\le K/N^2$ for $i\ne j$.
+For a repeated index the latter guarantee is only $K/N$.
+Gaussian Poincar\'e conditional on $C,L$ proves the bound on $V$
+by summing squared first derivatives in the high coordinates.
+
+Gaussian integration by parts twice gives the conditional moment against
+$\xi_p^a\xi_q^b-\xi_p^b\xi_q^a$ as the corresponding entry of
+\[
+ Q_m^\top\left(
+ \E[\partial_{x_i^a}\partial_{x_j^b}g-
+       \partial_{x_i^b}\partial_{x_j^a}g\mid C,L]\right)_{ij}Q_m .
+\]
+Only the high rows and columns are used. Conditioning also on $w$
+does not change this expression. The diagonal is identically zero
+by equality of mixed partials. The off-diagonal entries are
+$O(N^{-2})$ and orthogonal changes of basis preserve squared
+Frobenius norm. Distinct displayed quadratic basis functions,
+indexed by $p<q$ and $a<b$, are orthogonal with squared norm two.
+This proves the projection bound. Since $\cW$ is centered over $H$,
+projecting $b$ or $g$ gives
+the same result. Orthogonality yields
+\[
+ |c|\le \|\operatorname{proj}_{\cW}g\|\,\|D\|
+       +\sqrt V\operatorname{dist}(D,\cW).
+\]
+Substitution of \eqref{eq:signal} and \eqref{eq:dist} proves
+\eqref{eq:strict} since $N\ge m$ and $m/k$ stays bounded.
+
+For the last assertion let $P$ denote the high-band projection in
+slot coordinates and $K_{ij}=\E[\partial_{x_i^a}
+\partial_{x_j^a}g\mid C,L]$. The conditional moment against
+$\sum_{p=k}^{m-1}((\xi_p^a)^2-1)$ is $\sum_{ij}P_{ij}K_{ij}$.
+The off-diagonal contribution is $O(m^{3/2}/N^2)$ by
+Cauchy--Schwarz. Also
+$\sum_i|P_{ii}-(m-k)/m|=O(\log m)$ by summing the diagonal cosine
+squares as a geometric series, bounded pointwise in deviation by
+$1/(m|\sin(\pi(i-1/2)/m)|)$. The diagonal contribution thus differs
+from $(1-k/m)\sum_i K_{ii}$ by $O(\log m/N)$. Project onto that
+single centered quadratic, of variance $2(m-k)$, to obtain
+\[
+ mV\ \ge\ \frac{1-k/m}{2}\left\|\sum_i K_{ii}\right\|^2+o(1).
+\]
+The result follows by \eqref{eq:gap} and \eqref{eq:strict}.
+\hfill$\square$
+
+Conversely, for a sequence of models with $V=O(1/m)$ to obtain
+$c\gtrsim 1/m$, the off-diagonal Hessian bound $K_m/N^2$ must have
+$K_m\gtrsim N^2/m^{3/2}$. This follows by the same projection bound.
+A model family can escape the obstruction through growing derivatives,
+local structure or an explicit quadratic readout. A finite trained
+network need not have reached this asymptotic regime.

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+*{box-sizing:border-box}body{margin:0;color:var(--foreground,#183542);font:14px/1.6 var(--font-sans,system-ui)}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 15px}
+button,select{border:1px solid var(--border,#d5dddd);border-radius:var(--radius,7px);font:inherit;font-size:13px;background:transparent;color:inherit;padding:5px 10px;cursor:pointer}
+button[aria-pressed=true]{background:var(--secondary,#e8f1f1);border-color:var(--foreground,#254757);font-weight:600}
+select option{color:var(--foreground,#183542);background:var(--background,white)}
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between;margin-bottom:10px}strong{font-size:15px}
+#bars{padding:2px 0;display:flex;flex-direction:column;gap:6px}
+.row{display:grid;grid-template-columns:106px minmax(72px,1fr) 54px;gap:10px;align-items:center;height:32px;font-size:13px}
+.track{height:16px;background:var(--secondary,#eef3f4);border-radius:3px}
+.fill{height:100%;border-radius:3px;min-width:1px}
+.val{font-family:var(--font-mono,monospace);font-variant-numeric:tabular-nums;text-align:right;font-size:13px}
+p{margin:12px 0 4px;line-height:1.7;font-size:13px}
+small{display:block;font-size:12px;opacity:.75;line-height:1.65}
+@media(max-width:430px){.row{grid-template-columns:97px minmax(50px,1fr) 47px;gap:6px}nav{gap:4px}button{padding:4px 7px}}
+</style></head>
+<body><nav aria-label="对照实验"></nav><header><strong></strong><select aria-label="实验条件"></select></header>
+<div id="bars" role="figure" aria-live="polite"></div><p></p><small></small>
+<script>
+const data=[{"tab": "双长输入", "title": "示范和查询各 1,024 条", "labels": ["无修正", "只调示范权重", "只合并查询", "两项同时用", "再交换示范", "同步换评分目标"], "points": {"三次训练均值": [1.2953063833216827, 1.2630330274502437, 1.425616793334484, 0.19640937509636083, 0.6065183033545812, 0.1966645543773969], "种子 61": [1.3024473823606968, 1.2833409756422043, 1.4548421762883663, 0.21129197580739853, 0.6128315292298794, 0.2095697480253875], "种子 103": [1.3147233463823795, 1.2608316652476788, 1.401570450514555, 0.17071310197934506, 0.5889402199536562, 0.17074546590447423], "种子 251": [1.2687484212219715, 1.2449264414608479, 1.420437753200531, 0.20722304750233886, 0.617783160880208, 0.2096784492023289]}, "start": "三次训练均值", "focus": 3, "note": "单用一种修正仍会失效。两项一起用后，交换示范使误差回升。把评分目标也换成对应任务，表现随之恢复。", "sample": "数值为归一化矩阵均方误差，越低越好。每组在相同的 1,024 个新任务上比较。"}, {"tab": "示范数量", "title": "查询固定为 64 步", "labels": ["新示范", "复制旧示范", "校正示范权重", "校正后交换"], "points": {"64 条示范": [0.19828380985806382, 0.19828381265203154, 0.19828380985806382, 0.5859895702451468], "128 条示范": [0.34757112214962643, 0.3536576945334673, 0.19431705027818677, 0.5847800144304832], "256 条示范": [0.8070765547454357, 0.8180289727946123, 0.19242034107446668, 0.5839399043470621], "512 条示范": [1.2401199738184612, 1.246569534142812, 0.1909472017238537, 0.5842776236434778], "1024 条示范": [1.426713506380717, 1.4270178576310475, 0.1904725593825181, 0.5840996621797482]}, "start": "1024 条示范", "focus": 2, "note": "复制 64 条旧示范就能复现退化。每层对示范键的打分加上 log(64/n)，可以精确抵消均匀复制。", "sample": "数值为归一化矩阵均方误差，越低越好。每组在相同的 1,024 个新任务上比较。"}, {"tab": "查询长度", "title": "示范固定为 64 条", "labels": ["原始查询", "校正查询权重", "连续归一化求和", "打乱再合并", "每组只取一项", "每组取平均"], "points": {"64 步": [0.19828380985806382, 0.19828380985806382, 0.19828380985806382, 1.0730615742504597, 0.19828380985806382, 0.19828380985806382], "128 步": [0.3712433874607086, 0.4414694644510746, 0.20226643079270915, 1.045832846313715, 1.2236045946677525, 0.4016239996999502], "256 步": [0.7370749115943909, 0.8221307831505934, 0.20151150816430644, 1.0583640423913796, 1.5040812244017918, 0.785442711164554], "512 步": [1.0636741444468498, 1.1195495650172234, 0.20963082524637378, 1.0675729289650917, 1.69614331672589, 1.1014810353517532], "1024 步": [1.2704285631577175, 1.3051688397924106, 0.2027839971706271, 1.0832680277526379, 1.7260207012295723, 1.2980724200606346]}, "start": "1024 步", "focus": 2, "note": "每个连续分组的和除以组长的平方根，保留顺序和波动尺度。只调权重无法恢复长查询。", "sample": "数值为归一化矩阵均方误差，越低越好。每组在相同的 1,024 个新任务上比较。"}, {"tab": "独立复核", "title": "同一条 1,024 步轨迹", "labels": ["分组", "16", "余弦", "16", "余弦", "64"], "points": {"种子 419": [0.171738778008148, 0.1237122382735833, 0.1345851588994264], "种子 701": [0.1972210926469415, 0.178400679025799, 0.1862517537083476], "种子 953": [0.1769249432254582, 0.1354203738737851, 0.1525738260243087], "复核组均值": [0.1819616046268492, 0.1458444303910558, 0.1578035795440276]}, "start": "复核组均值", "focus": 1, "note": "64 个余弦系数能精确恢复前 16 个。三个新种子中，使用 16 个系数的网络都取得了更低的误差。", "sample": "每组 4,096 个新任务。三种输入分别适配 2,400 步，计算量随长度变化。", "digits": 4}, {"tab": "真实轨迹", "title": "BROAD 光学姿态误差", "labels": ["连续等分", "常数和斜率", "局部频谱", "余弦投影", "未压缩"], "points": {"每轴 16 个系数": [43.128925783842185, 26.89018911938231, 21.859264580421147, 16.254720416851917, 0.9170542867155053], "每轴 32 个系数": [20.45488482941231, 7.457689666223026, 3.7445527300820434, 2.804482016508373, 0.9170542867155053], "每轴 64 个系数": [5.8230106879099575, 2.0606020754832084, 1.52724770526817, 1.381278875604149, 0.9170542867155053], "每轴 128 个系数": [2.1518263108022313, 1.2561251267467783, 1.1289584007261744, 0.9367872540983765, 0.9170542867155053], "每轴 256 个系数": [1.180315612254788, 0.9444486467802552, 0.9167968802989247, 0.9168059693894854, 0.9170542867155053], "每轴 512 个系数": [0.9671939216431569, 0.9173001255676642, 0.917033944202679, 0.9170460869418252, 0.9170542867155053]}, "start": "每轴 64 个系数", "focus": 3, "note": "所有方法保留相同的角速度总和。用压缩信号重建原时间网格，再通过旋转积分与光学姿态比较。", "sample": "11 条留出记录，222 个窗口。先在每条记录内平均，再给各记录相同权重。此处使用物理积分器。", "digits": 2, "deg": true}],nav=document.querySelector('nav'),select=document.querySelector('select'),chart=document.querySelector('#bars')
+let pick=0
+function show(){
+  const v=data[pick],rows=v.points[select.value],high=Math.max(...rows)*1.025
+  chart.replaceChildren()
+  rows.forEach((x,i)=>{
+    const el=document.createElement('div'),c=i===v.focus?'var(--chart-2,#008276)':'var(--chart-1,#50708d)'
+    el.className='row'
+    el.innerHTML='<span>'+v.labels[i]+'</span><div class="track"><div class="fill" style="width:'+100*x/high+'%;background:'+c+';opacity:'+(i===v.focus?'1':'.71')+'"></div></div><span class="val">'+x.toFixed(v.digits||3)+(v.deg?'°':'')+'</span>'
+    chart.appendChild(el)
+  })
+}
+function choose(k){
+ pick=k;let v=data[k];nav.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i===k))
+ document.querySelector('strong').textContent=v.title
+ select.replaceChildren()
+ Object.keys(v.points).forEach(label=>select.add(new Option(label,label)))
+ select.value=v.start;select.hidden=select.length<2
+ document.querySelector('p').textContent=v.note
+ document.querySelector('small').textContent=v.sample
+ show()
+}
+data.forEach((v,i)=>{let b=document.createElement('button');b.textContent=v.tab;b.onclick=()=>choose(i);nav.appendChild(b)})
+select.onchange=show;choose(0)
+</script></body></html>

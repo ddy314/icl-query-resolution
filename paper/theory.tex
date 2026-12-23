@@ -1,0 +1,121 @@
+\section{What an extra band can buy}\label{sec:area}
+
+Let $P_j$ condition on $w,\xi_{<j}$. The innovation
+$D=(P_m-P_k)T_r$ is the change in the optimal prediction when
+the task is known. Its squared norm is the corresponding risk
+reduction. Since the context is independent of the path given
+$w$, we have $c=\langle b,D\rangle$. This allows us to compare
+the response of a trained network with the signal available to it.
+
+For fixed $(C,L,w)$ consider the alternating quadratic products
+\begin{equation}\label{eq:basis}
+ \xi_p^a\xi_q^b-\xi_p^b\xi_q^a,\quad k\le p<q<m,\quad a<b.
+\end{equation}
+Let $\cW$ be their closed linear span with square-integrable matrix
+coefficients depending on $(C,L,w)$. The restriction $p\ne q$ is
+basis independent. Expressing the same products in any common
+orthogonal time basis cancels all terms involving a single slot.
+
+\subsection{An observable signed-area correction}
+Define three paths
+\[
+ z_L=\sqrt2\sum_{p<k}\xi_p\phi_p,\;
+ h=\sum_{p=k}^{m-1}\xi_p\phi_p,\;  H_1(s)=\int_0^s h(u)\,du.
+\]
+The high path $H_1$ returns to zero. Its signed area in each
+coordinate plane changes sign when the axes are exchanged.
+For a drift estimate $v$ divide the unit interval into $B$ equal
+pieces $I_j$. Define
+\begin{align*}
+ x_j&=v/B+\int_{I_j}z_L(s)\,ds,\qquad U_B=\prod_j E(x_j),\\
+ M_j&=E(x_1)\cdots E(x_{j-1})E(x_j/2).
+\end{align*}
+The rotation $M_j$ places a local area vector in the initial frame.
+Our additive correction is
+\begin{equation}\label{eq:correction}
+ A(v)=J\left(\sum_j M_j\int_{I_j}H_1(s)\times h(s)\,ds\right)U_B.
+\end{equation}
+The factor of two from the variance of the observed increments
+cancels the half in the signed-area integral. With $v$ determined
+by the examples, $A(v)$ is computable from the fine input, belongs
+to $\cW$ and has zero conditional mean given $C,L$.
+
+\begin{theorem}[Location and size of the gain]\label{thm:band}
+Let $k\to\infty$, $m/k\to\alpha\in(1,\infty)$ and $m=o(r)$.
+Uniformly over $|w|\le a<1$,
+\begin{align}
+ \|T_r-P_kT_r\|^2&=\frac{8}{\pi^2 k}+o(k^{-1}),\label{eq:tail}\\
+ \|D\|^2&=\frac8{\pi^2}\left(\frac1k-\frac1m\right)+o(k^{-1}),\label{eq:signal}\\
+ \operatorname{dist}(D,\cW)^2&=O\left(\frac{\log(2k)}{k^2}+\frac1r\right).\label{eq:dist}
+\end{align}
+If $B\to\infty$ and $B=o(\sqrt k)$ then $\|D-A(w)\|^2=o(k^{-1})$.
+The same holds with $w$ replaced in the correction by any
+$\widehat w(C)$ with $\E|\widehat w-w|^2=o(1)$. In this case
+the optimal context-based gain is $\|D\|^2+o(k^{-1})$ and every
+square-integrable coarse predictor $f(C,L)$ satisfies
+\begin{equation}\label{eq:graft}
+ R(f)-R(f+A(\widehat w))=\|D\|^2+o(k^{-1}).
+\end{equation}
+\end{theorem}
+
+The result applies even when estimating the common part of the
+endpoint is difficult. The two predictors in \eqref{eq:graft}
+differ only in a component orthogonal to every coarse prediction.
+The proof in Appendix~\ref{app:band} expands the stochastic rotation
+in ordered products. As two insertion times cross, the product has
+a jump equal to a matrix commutator. This creates a pair of high
+frequencies. Summing the remaining low insertions transports the
+commutator along the coarse path. The estimate \eqref{eq:dist}
+controls the part outside the alternating space before numerical
+approximation of that transport.
+
+\subsection{A sufficient condition for reversal}\label{sec:architecture}
+In slot coordinates put $x=Q_m\xi_{<m}$, absorbing $\sqrt2$ into
+the embedding. Consider a pre-normalized Transformer with a fixed
+readout token, $N=1+n+m$ slots, unmasked softmax, fixed score scale,
+depth, widths and head count, and uniformly bounded parameters.
+Input embeddings are tokenwise affine with fixed positional offsets. Layer normalization
+has a stabilizer bounded away from zero. Tokenwise branches have
+bounded first and second derivatives on normalized inputs, as does
+the readout as a function of its final slot.
+
+\begin{theorem}[Mixed derivatives and risk]\label{thm:att}
+For this class,
+\[
+ V=O(m/N^2),\qquad
+ \|\operatorname{proj}_{\cW}g\|^2=O(m^2/N^4).
+\]
+In the regime of Theorem~\ref{thm:band},
+\begin{equation}\label{eq:strict}
+ |c|=O\left(\frac{\sqrt{\log(2m)}}{m^{3/2}}+
+                 \frac1{\sqrt{mr}}\right)=o(1/m).
+\end{equation}
+Thus $\liminf m(d+V)>0$ implies an eventual reversal. In
+particular, suppose $\liminf md\ge0$ and for some axis $a$
+\begin{equation}\label{eq:trace}
+ \liminf\left\|\E\left[\sum_{i=1}^m\partial_{x_i^a}^2 g
+                  \ \middle|\ C,L\right]\right\|=\gamma>0.
+\end{equation}
+Then $\liminf m\Delta\ge(1-1/\alpha)\gamma^2/2$.
+\end{theorem}
+
+A single position can have curvature of order $N^{-1}$ at the
+readout. Two distinct query positions interact at order $N^{-2}$.
+Gaussian integration by parts links only the second scale to
+\eqref{eq:basis} because the diagonal cancels. Thus an encoder can
+vary appreciably in response to the new data while barely tracking
+their useful component. Appendix~\ref{app:attention} gives the proof.
+The constants depend on the parameters. At finite length we can
+test the mechanism directly by measuring the response.
+
+\paragraph{When will a correction change the ranking?}
+For $A=A(\widehat w)$ put $s=\langle A,T_r-g\rangle$ and $v=\|A\|^2$.
+The exact gap after any scalar intervention is
+\begin{equation}\label{eq:curve}
+ R(g+\lambda A)-R(f)=\Delta-2\lambda s+\lambda^2v.
+\end{equation}
+For $\Delta>0$ and $v>0$ a positive strength wins precisely when
+$s>0$, $s^2>v\Delta$ and $\lambda$ lies between
+$(s\pm\sqrt{s^2-v\Delta})/v$. A network already aligned with $A$
+has a smaller residual overlap $s$. It may be harmed by adding
+the signal a second time.

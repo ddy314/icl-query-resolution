@@ -1,0 +1,232 @@
+\section{Testing the explanation}\label{sec:tests}
+
+We draw tasks uniformly from the three-dimensional ball of radius
+$0.8$. Each encoder has four pre-normalized blocks, four heads,
+width 64, feed-forward width 128 and 136,137 parameters. It reads
+ordered pairs as six coordinates, receives sinusoidal positions on
+the query and regresses nine matrix entries from one readout token.
+Only endpoint labels supervise the model. Each of six seeds gives
+a base model trained for 6,000 updates. We fork each selected
+checkpoint and adapt for 2,400 updates on the same paths with $r=256$
+and either 16 or 64 coefficients per axis. The first three pairs
+motivated the comparison. We then repeated it for three new seeds.
+Appendix~\ref{app:methods} details training and conditional sampling.
+
+Unless specified, tests use $r=1024$ and $n=64$. A test stream is
+shared across seeds. We average within each batch over the six
+models before estimating the standard error (SE) across independent
+batches. This measures Monte Carlo uncertainty conditional on the
+trained networks.
+
+\subsection{Where does the initial gap come from?}
+
+\begin{table}[t]
+\centering\small
+\caption{Initial risk gap in units of $10^{-3}$ on 8,192 coupled
+episodes. Positive values favor the coarse model. Columns are
+rounded after computing the differences.}
+\label{tab:decomp}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+Seed & $d$ & $V$ & $2c$ & $V-2c$ & $\Delta$\\
+\midrule
+\tableinput figures/decomposition.tex
+\bottomrule
+\end{tabular}
+\end{table}
+
+The fine model loses for all six seeds. On the replica stream,
+$\Delta=0.01384$ (SE $0.00034$). The response to the new band
+costs $0.00719$ (SE $0.00013$), accounting for 52\% of the mean
+gap. The other $0.00665$ (SE $0.00034$) remains after averaging
+out the added frequencies. Seed 61 actually has a shared-input
+advantage, overwhelmed by the high-band cost. Seed 251 incurs
+most of its loss on shared inputs (Table~\ref{tab:decomp}).
+
+To locate the shared cost, we projected both predictors onto
+the context and a common prefix of $j$ frequencies by resampling
+the tail on 16,384 further episodes. At $j=0$ the projected gap
+is $0.00002$. It rises to $0.00856$ at $j=8$ and $0.01098$ at
+$j=12$, then falls to $0.00638$ at $j=16$. The discrepancy
+emerges as the networks process the observed path.
+Simply setting $H=0$ inflates the fine risk from $0.1736$ to
+$0.2055$ on a separate stream.
+
+\begin{figure*}[t]
+\centering\includegraphics[width=.9\textwidth]{figures/signal.pdf}
+\caption{\textbf{What is available and what is used.}
+(A) Orthogonal symmetry components as fractions of target
+innovation energy and initial network response energy at
+$k=16,m=64,r=1024$. (B) Known-task gain and the gain from adding
+$A(\widehat w)$ to any coarse predictor at $m=4k,r=4096$.
+The dashed line is the leading constant $6/\pi^2$ for the scaled
+oracle gain. The context size remains fixed at 64.}
+\label{fig:signal}
+\end{figure*}
+
+\paragraph{Does the network respond to the right interaction?}
+We can measure a space containing $\cW$ using only forward passes.
+For each pair of axes $a,b$, average over the eight independent
+sign changes of the columns of $H$, weighting by the product of
+the two signs. This retains the functions odd in $a,b$ and even
+in the third axis. Subtract the result with columns $a,b$
+exchanged, divide by two and sum over the three pairs. The result
+$\cA$ is an orthogonal projection since the three parity classes
+are disjoint and each swap preserves its class. The other components
+are globally odd, swap-symmetric within the two-odd classes, and
+all-even after conditional centering.
+
+On 8,192 episodes the alternating class accounts for $0.03178$
+of $0.04161$ in known-task innovation energy (76.4\%). On a second
+8,192 episodes it accounts for only $0.000416$ of $0.00985$ in
+network variation (4.2\%, Figure~\ref{fig:signal}A). These ratios
+use pooled energies. The projection admits higher degrees, hence
+4.2\% bounds the fraction in $\cW$ from above.
+
+\subsection{Can the missing signal reverse the ranking?}
+Estimate $w$ by projecting $(2n)^{-1}\sum_{i=1}^n X_i\times Y_i$
+from the context onto the prior ball. This has mean square error
+$O(1/n)$ by independence and bounded fourth moments. Use
+$B=\min(2k,\lceil16 k^{1/3}\rceil)$ in \eqref{eq:correction}.
+No coefficient is fitted to the labels.
+
+On 8,192 intervention episodes, adding $A$ reduces the fine risk
+from $0.1722$ to $0.1433$. Reversing its sign yields $0.2707$,
+assigning another episode's correction gives $0.2070$,
+omitting the frame rotations and endpoint multiplication gives
+$0.2005$, and reversing the order of the local areas gives
+$0.1769$. Adding $A$ to the coarse model with access to the same
+extra measurements gives $0.1280$. The shared-input cost remains
+relevant even after the fine model receives the correction.
+
+On a separate holdout of 16,384 episodes the coarse, fine and
+corrected fine risks are $0.15898$, $0.17285$ and $0.14270$.
+The corrected fine model wins in all six pairs
+(Figure~\ref{fig:overview}). Its mean gap is $-0.01627$
+(SE $0.00056$). At $r=4096$ we also measured the fraction of
+known-task gain recovered by $f+A$ with $m=4k$ and 4,096 episodes
+per setting. It grows from 63.7\% at $k=8$ to 92.8\% at $k=128$
+(Figure~\ref{fig:signal}B).
+
+The correction exploits the rotation law and costs extra computation.
+A predictor explicitly integrating that law from the coarse
+measurements, $U_B$, already achieves $0.0646$ on the intervention
+stream and $U_B+A$ achieves $0.0337$. The learned predictors leave
+considerable room for improvement even on the common input.
+
+\begin{figure*}[t]
+\centering\includegraphics[width=.91\textwidth]{figures/dynamics.pdf}
+\caption{\textbf{Learning to use the extra band.} Positive gaps
+favor the coarse model. (A) Each line follows one pair on the same
+4,096 tasks across training. (B) On 16,384 new episodes, we
+separate the alternating response into one fitted multiple of the
+theoretical area and its remainder. Bars show gaps after subtracting
+each part separately. Whiskers show $\pm1.96$ Monte Carlo SEs.}
+\label{fig:continued}
+\end{figure*}
+
+\subsection{When training changes the ordering}
+We reset AdamW and continued both arms for 9,600 updates on
+matched paths. At the last iterate, seeds 103, 419 and 953 favor
+the fine model (Figure~\ref{fig:continued}A). Each still has $d>0$,
+so the gain comes from the high band. Seed 251 gains $0.0020$
+from that band but loses $0.0117$ on the common input.
+For seed 419, adding the full correction now \emph{increases}
+risk from $0.0730$ to $0.0834$. Its overlap $\langle g,A\rangle$
+has reached $0.02083$, reducing the residual benefit in
+\eqref{eq:curve}.
+
+\begin{table}[t]
+\centering\small
+\caption{Fine minus coarse risk in units of $10^{-3}$ for the
+three final fine winners. Each edit removes one full component.
+Parentheses give the SE for alternating removal.}
+\label{tab:remove}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+Seed & Intact & Alternating & Odd & Symmetric\\
+\midrule
+\tableinput figures/removal.tex
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Remove what was learned.}
+Using 32 sign-and-swap evaluations per input, we subtract
+$\cA g$ while preserving the context, coarse path and original
+label. On 16,384 episodes this eliminates all three fine advantages.
+Removing either the globally odd or the swap-symmetric response
+preserves all three (Table~\ref{tab:remove}). Transferring $\cA g$
+to the paired coarse predictor gives risks of $0.0780$, $0.0707$
+and $0.0797$ in table order.
+
+\paragraph{Match the size of the edits.}
+Full components can differ substantially in norm. For each model
+and episode we shrink all three edits to the norm of the smallest.
+The quadratic terms in their risk changes now cancel exactly
+in pairwise contrasts. On 8,192 new episodes at $r=1024$, the
+unmodified mean risk is $0.10004$. After matched subtraction
+it is $0.10269$ for alternating, $0.09955$ for odd and $0.09880$
+for symmetric. We repeated the test at $r=256$. For every seed
+and both path lengths the alternating edit leaves higher risk
+than either control. All 24 paired differences have positive lower
+endpoints in approximate simultaneous 95\% intervals
+(Appendix~\ref{app:controls}). The smaller edits preserve all three
+fine wins. In seed 61 all three edits even improve risk slightly.
+Direction predicts the relative cost, while the amount removed
+matters for the crossover.
+
+\subsection{How much can one quadratic direction explain?}
+The alternating class includes higher-order functions. To test the
+specific direction in Theorem~\ref{thm:band}, write
+\[
+ \cA g=u+e,\qquad u=\eta A,\qquad
+ \eta=\frac{\langle g,A\rangle}{\|A\|^2}.
+\]
+Because $A\in\cW\subseteq\operatorname{range}(\cA)$, the population
+$\eta$ projects the alternating response onto a single direction
+in function space. This gives a finite-length test. Let
+$\tau=\langle T_r,A\rangle/\|A\|^2$ and
+$\Delta_\perp=R(g-\eta A)-R(f)$. Then
+\begin{equation}\label{eq:account}
+ \Delta=\Delta_\perp-\eta(2\tau-\eta)\|A\|^2 .
+\end{equation}
+Indeed $g-\eta A$ is orthogonal to $A$. A positive remaining
+cost $\Delta_\perp$ can be overcome exactly when the second
+term exceeds it. The gain is largest at $\eta=\tau$ with the
+orthogonal component held fixed.
+
+We estimate one scalar per model from the
+4,096 continuation episodes using paired band differences, then
+freeze it. Only outputs and measured inputs enter this fit.
+The same scalar applies to every new episode. Even if its estimate
+is poor, the population fraction explained satisfies
+\begin{equation}\label{eq:lower}
+ 1-\frac{\|\cA g-u\|^2}{\|\cA g\|^2}
+ \ \le\ \frac{\|\operatorname{proj}_{\cW}g\|^2}{\|\cA g\|^2}
+\end{equation}
+for $\|\cA g\|>0$, by the best approximation property.
+
+On 16,384 fresh episodes, the estimated fractions for seeds 103,
+419 and 953 are 43.0\%, 66.6\% and 42.8\%, respectively. Subtracting $u$ alone reverses all
+three advantages. The gaps move from $-0.00851$, $-0.01955$ and
+$-0.00979$ to $+0.00567$, $+0.00765$ and $+0.00736$.
+Subtracting $e$ alone makes each advantage
+larger (Figure~\ref{fig:continued}B). Thus the useful part of the
+response can be localized more sharply than its symmetry alone
+would suggest. Table~\ref{tab:direction} reports every seed,
+including the three fine models that lost at the final checkpoint.
+
+The replica estimate of $\tau$ is $0.958$. A unit addition helps
+exactly when $\eta<\tau-1/2$. Seed 419 moves from $\eta=0.108$
+to $0.593$, crossing this threshold. It is the only final model
+above it, consistent with the harm in Table~\ref{tab:continued}.
+
+\paragraph{Is context still used?}
+Holding the fine query fixed at $r=1024$, exchanging the two
+members of each demonstration raises mean final risk from
+$0.10004$ to $0.54897$. Scoring that same prediction against the
+paired exchanged target restores $0.10041$. Using another task's
+context gives $0.33687$. The final predictors retain sensitivity
+to which order is demonstrated.

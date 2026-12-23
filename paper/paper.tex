@@ -1,0 +1,34 @@
+% Primary preprint, using the two-column layout of our NNUE paper.
+\RequirePackage{fix-cm}
+\documentclass[10pt,twocolumn]{article}
+\usepackage[T1]{fontenc}
+\usepackage[ttscale=0.86]{libertine}
+\usepackage[letterpaper,margin=0.68in,columnsep=0.25in]{geometry}
+\usepackage{microtype,caption,titlesec,flushend}
+\usepackage[numbers,sort&compress]{natbib}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{0.2em}
+\setlength{\dbltextfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\dblfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\bibsep}{2pt plus 0.5pt}
+\captionsetup{font=small,labelfont=bf,justification=justified,singlelinecheck=false,skip=4pt}
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{0.55em}{}
+\titlespacing*{\section}{0pt}{9pt plus 2pt minus 1pt}{3.5pt plus 1pt}
+\titlespacing*{\subsection}{0pt}{6.5pt plus 1.5pt minus 1pt}{2.5pt plus 0.5pt}
+\title{\vspace{-1.4em}\LARGE\bfseries When Higher Resolution Hurts In-Context Prediction\\[2pt]
+\Large Signed Area and the Cost of Missing Order in Transformers}
+\author{Daoyu Dong\\[2pt]\small University of Electronic Science and Technology of China}
+\date{}
+\newcommand{\bibfile}{plainnat}
+\usepackage{xurl}
+\makeatletter
+\g@addto@macro\@maketitle{%
+  \begingroup
+  \captionsetup{hypcap=false}\def\overviewcaption{\captionof{figure}}%
+  \vspace{-1.1em}
+  \input{overview}
+  \par\vspace{0.85em}\endgroup}
+\makeatother
+\input{body}

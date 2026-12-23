@@ -1,0 +1,15 @@
+# Order-sensitive response
+Existing endpoints and checkpoints are inherited from the contextual length study. Initial conditional replacements and sign/axis decompositions are exploratory. The metric is squared Frobenius distance divided by three. Given the derivation of the band area, test the coefficient-one correction on new episodes at n=64, r=1024, k=16, m=64. Use B=min(2k,ceil(16 k^(1/3))) midpoint low-path transports and integrate the band cross term exactly on each interval. Fit no weights. Primary comparisons are the original 64 output plus correction versus original 16 and 64. Include negative sign, random assignment and no transport. Check both before and after correcting the 16 output with the same additional measurements. This is an exploratory study with fresh evaluation streams, not a formal preregistration.
+## Longer training
+Resume both stored cosine models for each of the six seeds. Restart AdamW at 0.00019 and extend by 9,600 updates with the same n=64, r=256 training law. Compare the unmodified risk gap and its two components after 0, 2,400, 4,800 and 9,600 additional updates, on n=64, r=1024 episodes shared across runs and stages. Test whether ordinary optimization alone removes the reversal and whether acquisitions of the area response coincide with improved high-band performance. No best-stage selection.
+
+## Strength grid
+Using the coupled-replica estimates, save all risk-gap signs for each checkpoint and lambda = 0, .25, .50, .75, 1, 1.25, 1.50, 1.75, 2 before evaluating new seed 12301645, 16,384 episodes. The initial coefficient-one and negative-sign results were already known. The curve is a calibration check of the exact risk identity, not independent evidence that the asymptotic theorem holds at length 64. Report the full grid including boundary errors.
+
+## Additional controls for the first manuscript
+
+The earlier removal experiment selected three seeds where the finer input won. Evaluate all six final pairs on new paths at the training horizon r=256 and the longer horizon r=1024, each with 128 batches of 64 (seeds 1223400+r). For the alternating, odd and symmetric output components shorten all three edits to the smallest norm for each episode. Compare the resulting changes in risk, preserving the directions without amplifying small components. Check that the fine models still depend on the demonstrated task using swapped and unrelated contexts and the paired swapped target. These controls were designed after the initial findings.
+
+## A single quadratic direction
+
+After the matched controls, use the 4,096 existing continuation episodes to estimate the projection coefficient of the final response on the fixed area correction. Only model outputs and the correction enter this coefficient. Keep the signed coefficient for every seed. On 16,384 new test episodes (seed 7842319, n=64, r=1024), compare removing that direction, the remaining alternating response, and both together. Measure the fraction of alternating energy explained out of sample and the effect of transferring the fitted direction to the coarse model. This is a follow-up test on the same six pairs.

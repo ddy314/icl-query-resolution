@@ -1,0 +1,30 @@
+{
+  "unordered": 0.6307746879756732,
+  "enclosure_width": 4.693892316861265e-62,
+  "task": 0.28988154959887635,
+  "area": 0.8105694691387022,
+  "base_grid_rows": 912,
+  "nopos_grid_rows": 144,
+  "base_effects_rows": 336,
+  "nopos_effects_rows": 144,
+  "context_rows": 336,
+  "repair_rows": 240,
+  "fisher_rows": 512,
+  "resample_rows": 288,
+  "sketch_rows": 1536,
+  "shift_rows": 1152,
+  "broad_rows": 5328,
+  "geometry_rows": 4608,
+  "patch_rows": 2400,
+  "linear_rows": 42,
+  "joint_rows": 96,
+  "adapt_rows": 3072,
+  "confirm_rows": 576,
+  "risk": {
+    "1024/64": 0.011870471660119047,
+    "1024/256": 0.0025447809704996693,
+    "8192/64": 0.012558577650864726,
+    "8192/256": 0.0030634465827581465,
+    "8192/1024": 0.000699585618287133
+  }
+}

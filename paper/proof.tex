@@ -1,0 +1,243 @@
+\section{Proof of Theorem~\ref{thm:band}}\label{app:band}
+The main step is to locate the Fourier tail of a noncommuting
+endpoint. A single differentiated time variable meets jumps when
+it crosses another time variable. Each such jump picks out a second
+frequency in the same band. We give the details because a
+first-derivative variance bound would count each pair twice.
+
+\subsection{The continuous product and its kernels}
+Fix $w$. Let $W$ be standard three-dimensional Brownian motion,
+$A_a=\sqrt2J(e_a)$, $F=-2I+J(w)$ and $S(t)=e^{tF}$. On $[s,t]$ let
+$U_{s,t}$ be the solution from the identity of the It\^o equation
+\[
+ dU=UF\,dt+\sum_{a=1}^3 UA_a\,dW^a,\qquad U=U_{0,1}.
+\]
+It stays orthogonal since $F+F^\top+\sum_a A_aA_a^\top=0$
+and $A_a$ are skew. Use the isonormal Gaussian space over
+$L^2([0,1];\R^3)$ and $\xi_p^a=\int\phi_p\,dW^a$ temporarily.
+For a matrix kernel use the sum of squared normalized Frobenius
+norms over coordinate indices and integrate over all time arguments.
+With the convention $\|I_d(K)\|^2=d!\|K\|^2$ for a symmetric
+kernel, the mild equation gives
+\begin{align}
+ U&=\sum_{d\ge0}\frac1{d!}I_d(K_d),\label{eq:chaos}\\
+ K_d&=S(t_1)A_{a_1}S(t_2-t_1)\cdots A_{a_d}S(1-t_d)\notag
+\end{align}
+on $t_1<\cdots<t_d$, extended by simultaneous permutation of times
+and indices. Iterating the stochastic integral gives precisely
+the ordered simplex integrals. Their squared norms sum to
+$e^{-4}\sum_d4^d/d!=1$ since $\sum_a A_aA_a^\top=4I$.
+For Gaussian projection onto a subspace, each variable of the
+kernel projects onto that subspace. This follows by expanding
+the conditional identity for
+$\exp(W(f)-\|f\|^2/2)$ in homogeneous terms and polarizing.
+We write $P_j$ also for conditioning the continuous product on
+its first $j$ frequencies.
+
+\subsection{A pair of high frequencies}
+Write $I=[k,m)$ or $I=[k,\infty)$ for the indices of interest,
+$Q$ for the time projection onto $I$ and $P$ for frequencies below
+$k$. Put $\beta=\sum_{p\in I}(\pi p)^{-2}$.
+For a distinguished variable $i$ and $j\ne i$ define
+$K^{ij}$ by deleting $i$ and replacing the matrix at $t_j$ by
+$[A_{a_i},A_{a_j}]$. This is a kernel on $d-1$ variables with
+all $d$ coordinate labels. Denote projection on variable $i$ by
+a subscript.
+
+\begin{lemma}[Paired tail]\label{lem:pairs}
+For $d\ge1$, up to an error of squared norm
+$O(C_d\log(2k)/k^2)$ with $C_d=C^d(1+d)^b$ for absolute constants
+$C,b$,
+$Q_i K_d$ is supported on the mutually orthogonal subspaces
+$Q_iQ_j\prod_{\ell\ne i,j}P_\ell$, $j\ne i$.
+Its component on such a subspace is, to the same accuracy, the
+projection there of
+\begin{equation}\label{eq:jump}
+ \sum_{p\in I}\phi_p(t_i)
+       \frac{\sqrt2\sin(p\pi t_j)}{\pi p}\,K^{ij}.
+\end{equation}
+The squared norm of that component is
+$\beta\|K^{ij}\|^2+o(k^{-1})$. All estimates can be summed with
+the weights $1/d!$ and any fixed polynomial in $d$.
+\end{lemma}
+\begin{proof}
+Integrate the $t_i$ cosine coefficient by parts between successive
+other times. Boundary sines vanish at 0 and 1. Just before $t_j$
+the adjacent matrices have order $A_{a_i}A_{a_j}$, and just after
+they have order $A_{a_j}A_{a_i}$. Their difference gives exactly
+\eqref{eq:jump}. A second integration by parts on the smooth
+pieces bounds the remaining coefficient by $C^d(d+1)/p^2$ in norm,
+since two time derivatives on each interval are bounded by $C^d$.
+The squared tail of the remainder is $O(C^{2d}(d+1)^2/k^3)$.
+
+We quantify leakage at the two band edges. For $G=K^{ij}$,
+with other times fixed, its supremum and total variation in any
+remaining time are bounded by $C^d(1+d)$, uniformly in $w$.
+There are at most $d$ pieces and their derivatives are bounded by
+$C^d$. Integrating a sine or cosine of index $\ell$ against this
+kernel thus costs at most $C^d(1+d)/(1+|\ell|)$ by integration by
+parts, including jumps. After multiplying by $\sqrt2\sin(p\pi t_j)$,
+the cosine coefficient in $t_j$ at $q$ is bounded by
+$C^d(1+d)/(1+|p-q|)$ by the product formula. The lost squared
+energy in $t_j$ at fixed $p$ is therefore at most
+\[
+ C_d\big((p-k+1)^{-1}+(m-p)^{-1}\big),
+\]
+omitting the second term for $m=\infty$. We allow $C_d$ to
+increase within the stated class, including the coordinate sums.
+Weight by $(\pi p)^{-2}$ and sum. Both edges contribute at most
+$O(C_d\log(2k)/k^2)$ for $m/k$ bounded. In the infinite case
+split at $2k$ and sum $O(C_d/p^3)$ beyond it. In any other
+variable $\ell\ne i,j$ the discarded energy is $O(C_d/k)$ before
+weighting, by summing the squares of the $O(1/q)$ decay in that
+variable. Those losses total $O(C_d/k^2)$. The projections commute
+so the losses add as upper bounds. Orthogonality in $t_i$ permits
+summing over $p$ before using the triangle inequality over $j$.
+
+Finally $2\sin^2(p\pi t_j)=1-\cos(2p\pi t_j)$ and the same
+variation bound for $|G|_*^2$ gives unprojected energy
+$\beta\|G\|^2+O(C_d/k^2)$ after weighting. Passing from the
+projected approximant to the actual component changes its squared
+norm by at most $O(C_d\sqrt{\log(2k)}/k^{3/2})$ by
+Cauchy--Schwarz. Factorial summability follows directly.
+\end{proof}
+
+For the tail $U-P_k U$, a contributing kernel must have at least one
+index in $I=[k,\infty)$. By the lemma only two high indices matter
+to first order. For $(P_m-P_k)U$ all indices must also be below
+$m$. The same conclusion holds for $I=[k,m)$. Summing over the
+distinguished index counts each leading pair twice. Integrating
+the squared jump kernel gives
+\[
+ \|K^{ij}\|^2=16\,4^{d-2}e^{-4}.
+\]
+Indeed $\sum_{a,b}|[A_a,A_b]|_*^2=16$, and summing any other
+insertion contributes a factor four by orthogonal invariance
+and $\sum_a A_a^\top A_a=4I$. Thus in either case the energy is
+\begin{equation}\label{eq:constant}
+ \beta e^{-4}\sum_{d\ge2}\frac{\binom d2}{d!}16\,4^{d-2}
+       +o(k^{-1})=8\beta+o(k^{-1}).
+\end{equation}
+The integral test gives $\beta=(1/k-1/m)/\pi^2+O(k^{-2})$ with
+$1/\infty=0$.
+
+\subsection{Reconstructing the leading pair}
+For the finite band average the two designated orders $(i,j)$
+and $(j,i)$ in \eqref{eq:jump}. Each approximates the same projected
+kernel, so averaging preserves the squared error bound. The
+subspaces for distinct unordered pairs are orthogonal. The part
+with no designated pair has squared norm bounded by the sum of the
+one-index residual bounds, since it has at least one index in the
+band. Thus the combined squared residual is
+$O(\log(2k)/k^2)$ after factorial weighting. Define
+\begin{align*}
+ \mathcal L_s(M)&=\E[U_{0,s}M U_{s,1}\mid \xi_{<k}],\\
+ B_{pq}^{ab}&=\int_0^1\frac{\sqrt2\sin(p\pi s)}{\pi p}
+            \phi_q(s)\mathcal L_s([A_a,A_b])\,ds .
+\end{align*}
+Projecting $t_j$ onto $\phi_q$ and integrating the remaining
+$d-2$ low variables yields
+\begin{equation}\label{eq:rep}
+ (P_m-P_k)U=\tfrac12\sum_{\substack{p,q\in I\\a,b=1,2,3}}
+          \xi_p^a\xi_q^b B_{pq}^{ab}+\rho,
+\end{equation}
+where $\|\rho\|^2=O(k^{-2}\log(2k))$.
+To check the factors, the expansion of $U_{0,s}MU_{s,1}$
+uses the same ordered kernel with $M$ inserted at $s$.
+There are $d(d-1)$ ordered choices and the factor in
+\eqref{eq:chaos} becomes $1/(2(d-2)!)$. The remaining kernel is
+projected onto low frequencies in all slots. Multiplication by
+the two high Gaussian coordinates has no contractions with that
+kernel, and their mutual contraction vanishes because $[A_a,A_a]=0$.
+Finally $[A_a,A_b]=2J(e_a\times e_b)$.
+The sum in \eqref{eq:rep} belongs to $\cW$ by antisymmetry in
+$a,b$. Equivalently it is the integral with integrand
+$\mathcal L_s(J(H_1(s)\times h(s)))$.
+
+We can approximate the random linear map $\mathcal L_s$ by
+$M\mapsto M_j M M_j^\top U_B$ from \eqref{eq:correction}.
+For completeness, chronological products of
+$E(w/B+\sqrt2\Delta W_j)$ approximate the stochastic rotations on
+any grid prefix or suffix with root error $O(B^{-1/2})$.
+On one step of duration $h_0$ both rotations have first term
+$I+\sum_a A_a\Delta W^a$, residual of norm $O_{\Ltwo}(h_0)$
+and mean $I+h_0F+O(h_0^2)$ for the whole rotation.
+For the stochastic rotation these facts follow by the integral
+equation and It\^o isometry, and for the exponential by Taylor
+expansion. If the coupled step rotations are $V_1,V_2$, then
+$\|\E[(V_1-V_2)V_2^\top]\|=O(h_0^{3/2})$ by centering.
+Expanding the squared difference of two prefix products, the cross
+term is bounded by $Ch_0$ times previous squared error plus
+$Ch_0^2$ by independence and Young's inequality. Iterating proves
+the claim. Moving to an interior midpoint or any point of the
+step costs $O(B^{-1/2})$ in root norm.
+
+Projecting each Brownian increment onto the first $k$ frequencies
+costs $O(k^{-1/2})$ in root norm since an interval indicator has
+coefficients $O(1/p)$. The exponential is Lipschitz on real skew
+matrices. Telescoping and then conditioning on the low frequencies
+give a uniform $\Ltwo$ bound $O(B^{-1/2}+B/\sqrt k)$ for the map
+error at known $w$. Using $\widehat w$ adds $O(\|\widehat w-w\|_{L^2})$.
+For an error map with squared norm bounded in expectation by
+$\epsilon^2$ uniformly in $s$, the resulting squared error in
+\eqref{eq:rep} is at most $C\beta\epsilon^2$. Indeed condition
+on everything except the independent high coordinates, apply the
+Gaussian fourth-moment formula (the trace is zero), use Parseval
+in $q$ and sum $p^{-2}$. Combining the bounds gives total squared error at most a
+constant times
+\[
+ \frac{\log(2k)}{k^2}+\frac1k
+ \left(\frac1B+\frac{B^2}{k}+\E|\widehat w-w|^2\right)
+\]
+for the continuous product.
+
+\subsection{Discrete observations and the hidden task}
+It remains to check that the continuous projection argument applies
+to the actual grid. Couple $Z_i=\sqrt{2r}\Delta W_i$ with the
+Brownian increments on $r$ intervals and sample the hidden pairs
+conditionally. The exact pair rotations and the stochastic rotations
+on each interval have the same first-order part
+$I+J(Z_i)/\sqrt r$. Both have $\Ltwo$ remainder $O(1/r)$ and
+mean $I+F/r+O(1/r^2)$. Indeed
+$\E J(X)^2=\E J(Y)^2=-2I$, $\E J(X)J(Y)=J(w)$ and the odd
+Gaussian terms vanish. The independent-step argument above gives
+$\|T_r-U\|=O(r^{-1/2})$.
+
+Let $\psi_p$ be the step function equal to the midpoint value of
+$\phi_p$ on each interval. The actual DCT coefficients are
+$\int\psi_p\,dW$. For $p,q<r$,
+\[
+ \langle\psi_p,\phi_q\rangle_{L^2[0,1]}
+ =\delta_{pq}\frac{\sin(q\pi/(2r))}{q\pi/(2r)}
+\]
+with value one for the ratio at zero. Thus the planes spanned by
+$(\phi_p,\psi_p)$ are mutually orthogonal. Let $O$ rotate
+$\phi_p$ to $\psi_p$ in these planes and fix their complement.
+For each variable $i$ of $K_d$ the one-variable coefficient bound
+in Lemma~\ref{lem:pairs} gives
+\begin{align*}
+ \|(O_i-I)K_d\|^2
+ &\le C_d\left[\sum_{p=1}^{r-1}\frac{(p/r)^2}{p^2}+\sum_{p\ge r}p^{-2}\right]\\
+ &\le C_d O(r^{-1}).
+\end{align*}
+Here the low frequencies use the plane angles and the tail uses
+the operator bound two, with a factor two for summing the parts.
+Applying $O$ to all slots of \eqref{eq:chaos} hence changes the
+product by $O_{\Ltwo}(r^{-1/2})$, by telescoping and factorial
+summability. The rotated expansion has exactly the original
+coefficient law with $\psi_p$ as the observed modes.
+Projection is contractive and $r^{-1/2}=o(k^{-1/2})$, proving
+\eqref{eq:tail} and \eqref{eq:signal} on the grid. The quadratic sum in \eqref{eq:rep} rotates into the
+corresponding discrete space $\cW$. Adding the squared coupling error
+$O(1/r)$ to the residual bound up to a constant proves \eqref{eq:dist}.
+
+Finally $A(\widehat w)$ is measurable from $(C,L,H)$ and centered
+over $H$. Its distance from $D$ is $o(k^{-1/2})$ in root norm
+when $\E|\widehat w-w|^2=o(1)$. The contextual increment equals
+$\E[D\mid C,L,H]$ and therefore has the same leading energy.
+Since $\langle f,A(\widehat w)\rangle=0$,
+\begin{align*}
+ R(f)-R(f+A)&=2\langle D,A\rangle-\|A\|^2\\
+ &=\|D\|^2-\|D-A\|^2,\quad A=A(\widehat w).
+\end{align*}
+This proves the theorem.\hfill$\square$

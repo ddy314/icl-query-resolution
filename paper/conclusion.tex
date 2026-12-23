@@ -1,0 +1,20 @@
+\section{Discussion}
+
+Increasing query resolution creates two separate demands. A model
+must preserve the computation it already performs on the shared
+path, and its new response must track a specific interaction.
+The risk identity separates these demands. The rotation law tells
+us which interaction to expect. Direct additions and removals then
+test the prediction without inferring behavior at 64 tokens from
+an asymptotic bound.
+
+Three limits remain. First, our theorem covers uniformly bounded
+smooth full attention. Its constants do not determine which
+checkpoints satisfy the reversal criterion. Second, subtracting an output projection tests dependence on a
+function of the inputs. It cannot identify which internal circuit
+realizes that function. Third, the experiment varies query resolution in a
+controlled task with six training pairs. Demonstration count,
+natural language context length and computational budget are
+different variables. A useful next question is whether one can
+predict, from training dynamics, when the useful interaction will
+outgrow the common-input cost.
